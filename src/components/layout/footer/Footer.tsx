@@ -8,7 +8,7 @@ import {
   BackgroundPattern,
 } from "@/utils/icons/social";
 import NewsletterForm from "./NewsletterForm";
-import { MapPin, Phone, Sparkles, ArrowRight } from "lucide-react";
+import { MapPin, Phone, ArrowRight } from "lucide-react";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -126,7 +126,6 @@ const Footer = () => {
 
           <div className="lg:col-span-2 space-y-4">
             <h3 className="text-xs font-bold text-[#D4B896] uppercase tracking-wider flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
               Cuidado de Muebles
             </h3>
             <nav className="flex flex-col gap-3 text-xs sm:text-sm">

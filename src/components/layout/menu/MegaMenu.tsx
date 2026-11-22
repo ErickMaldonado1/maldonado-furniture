@@ -230,9 +230,6 @@ const MegaMenu = ({
                       <span className="flex items-center gap-1">
                         <FiCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" /> Instalación gratis
                       </span>
-                      <span className="flex items-center gap-1">
-                        <FiCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" /> Melamina 18mm
-                      </span>
                     </div>
                   </div>
                 )}

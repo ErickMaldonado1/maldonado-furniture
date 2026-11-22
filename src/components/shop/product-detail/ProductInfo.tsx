@@ -57,12 +57,8 @@ export function ProductInfo({ product, selectedVariant }: ProductInfoProps) {
 
         <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1 rounded-full border border-emerald-300/80 dark:border-emerald-700/50 uppercase tracking-wider">
           <CheckBadge className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-          <span>Bajo Pedido Directo de Fábrica</span>
+          <span>Producto Bajo Pedido</span>
         </div>
-
-        <span className="text-xs font-medium text-[#634E3A] dark:text-[#D4B896] bg-[#634E3A]/10 dark:bg-[#D4B896]/10 px-2.5 py-1 rounded-full uppercase tracking-wider">
-          A Medida Disponible
-        </span>
       </div>
 
       <div className="flex items-center gap-4 pt-2 pb-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
