@@ -27,6 +27,18 @@ export const proyectos: Proyecto[] = [
   },
   {
     id: 2,
+    title: "Cocina Gris y Blanco",
+    category: "Cocina",
+    mainImg:
+      "https://res.cloudinary.com/dwvruzkll/image/upload/v1795369965/hq7ragzo6hms89prbc1p_yqljti.webp",
+    gallery: [
+      "https://res.cloudinary.com/dwvruzkll/image/upload/v1795369966/ag5pgrxtsqosqqw8vh4f_ferzfp.webp",
+      "https://res.cloudinary.com/dwvruzkll/image/upload/v1795369966/sp9ska0hepzikfh1mia6_ligfvh.webp",
+      "https://res.cloudinary.com/dwvruzkll/image/upload/v1795369966/eu7oqnfvwc86o0at4met_ykkaqf.webp",
+    ],
+  },
+  {
+    id: 3,
     title: "Cocina High Gloss Negro",
     category: "Cocina",
     mainImg:
@@ -37,7 +49,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 3,
+    id: 4,
     title: "Cocina Alaska RH",
     category: "Cocina",
     mainImg:
@@ -47,7 +59,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 4,
+    id: 5,
     title: "Cocina modular Blanco",
     category: "Cocina",
     mainImg:
@@ -57,7 +69,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 5,
+    id: 6,
     title: "Mobiliario Cocina Nacar y Alaska",
     category: "Cocina",
     mainImg:
@@ -69,7 +81,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 6,
+    id: 7,
     title: "Cocina Minimalista Ceniza",
     category: "Cocina",
     mainImg:
@@ -79,7 +91,17 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 7,
+    id: 8,
+    title: "Cocina Gales Poro",
+    category: "Cocina",
+    mainImg:
+      "https://res.cloudinary.com/dwvruzkll/image/upload/v1795370159/qj7wnoxfvuv8vthbeayw_rgz5ia.webp",
+    gallery: [
+      "https://res.cloudinary.com/dwvruzkll/image/upload/v1795370159/hipd84gdjut9iz7hwh9c_iuhblh.webp",
+    ],
+  },
+  {
+    id: 9,
     title: "Muebles de Baño a medida",
     category: "Cocina",
     mainImg:
@@ -89,7 +111,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 8,
+    id: 10,
     title: "Muebles de Baño",
     category: "Cocina",
     mainImg:
@@ -101,23 +123,33 @@ export const proyectos: Proyecto[] = [
   },
 
   {
-    id: 9,
-    title: "Cama lineal M101",
+    id: 11,
+    title: "Cama lineal Manzano y Wengue",
     category: "Dormitorio",
     mainImg:
       "https://res.cloudinary.com/dwvruzkll/image/upload/v1769899825/cama-lineal-1_f1zutq.webp",
     gallery: [],
   },
   {
-    id: 10,
-    title: "Cama lineal M105",
+    id: 12,
+    title: "Cama lineal Alaska y Wengue",
     category: "Dormitorio",
     mainImg:
       "https://res.cloudinary.com/dwvruzkll/image/upload/v1769899885/cama-lineal-2_lf1qib.webp",
     gallery: [],
   },
   {
-    id: 11,
+    id: 13,
+    title: "Cama lineal Coñac y Blanco",
+    category: "Dormitorio",
+    mainImg:
+      "https://res.cloudinary.com/dwvruzkll/image/upload/v1795371516/ka0sniljdr1ls2xryjqi_spwwin.webp",
+    gallery: [
+      "https://res.cloudinary.com/dwvruzkll/image/upload/v1795371517/y0guyepecczrgi3d07dt_p8jspl.webp",
+    ],
+  },
+  {
+    id: 14,
     title: "Cama lineal Moderna",
     category: "Dormitorio",
     mainImg:
@@ -125,7 +157,7 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 12,
+    id: 15,
     title: "Velador en madera",
     category: "Dormitorio",
     mainImg:
@@ -135,7 +167,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 13,
+    id: 16,
     title: "Velador en melamina",
     category: "Dormitorio",
     mainImg:
@@ -145,7 +177,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 14,
+    id: 17,
     title: "Velador blanco",
     category: "Dormitorio",
     mainImg:
@@ -153,7 +185,7 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 15,
+    id: 18,
     title: "Cama lacada con diseño",
     category: "Dormitorio",
     mainImg:
@@ -165,7 +197,7 @@ export const proyectos: Proyecto[] = [
   },
 
   {
-    id: 16,
+    id: 19,
     title: "Walking Closet a medida",
     category: "Dormitorio",
     mainImg:
@@ -176,7 +208,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 17,
+    id: 20,
     title: "Closet corredizo",
     category: "Dormitorio",
     mainImg:
@@ -186,7 +218,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 18,
+    id: 21,
     title: "Closet a medida",
     category: "Dormitorio",
     mainImg:
@@ -196,7 +228,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 19,
+    id: 22,
     title: "Closet color Luna",
     category: "Dormitorio",
     mainImg:
@@ -206,7 +238,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 20,
+    id: 23,
     title: "Closet Roble Natural",
     category: "Dormitorio",
     mainImg:
@@ -217,7 +249,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 21,
+    id: 24,
     title: "Closet Carvalo",
     category: "Dormitorio",
     mainImg:
@@ -227,7 +259,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 22,
+    id: 25,
     title: "Closet estilo Moderno y Metálico",
     category: "Dormitorio",
     mainImg:
@@ -238,7 +270,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 23,
+    id: 26,
     title: "Closet modular Sahara",
     category: "Dormitorio",
     mainImg:
@@ -248,7 +280,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 24,
+    id: 27,
     title: "Closet con puertas espejo",
     category: "Dormitorio",
     mainImg:
@@ -258,7 +290,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 25,
+    id: 28,
     title: "Closet modular Coñac",
     category: "Dormitorio",
     mainImg:
@@ -266,24 +298,49 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 26,
+    id: 29,
     title: "Litera a medida",
     category: "Dormitorio",
     mainImg:
       "https://res.cloudinary.com/dwvruzkll/image/upload/v1769900439/litera_faqq52.webp",
     gallery: [],
   },
+
   {
-    id: 27,
+    id: 30,
+    title: "Cómoda en High Gloss ",
+    category: "Dormitorio",
+    mainImg:
+      "https://res.cloudinary.com/dwvruzkll/image/upload/v1795371903/qozpdclsvctmxxf8jcdn_tdzabp.webp",
+    gallery: [],
+  },
+  {
+    id: 31,
+    title: "Mueble tipo coqueta con espejo",
+    category: "Dormitorio",
+    mainImg:
+      "https://res.cloudinary.com/dwvruzkll/image/upload/v1795371750/mtf1v2ycsfmnukklmivd_gpfcoe.webp",
+    gallery: [],
+  },
+  {
+    id: 32,
     title: "Cómoda a medida",
     category: "Dormitorio",
     mainImg:
       "https://res.cloudinary.com/dwvruzkll/image/upload/v1771534888/7_zbcyqd.webp",
     gallery: [],
   },
+  {
+    id: 33,
+    title: "Cómoda personalizada",
+    category: "Dormitorio",
+    mainImg:
+      "https://res.cloudinary.com/dwvruzkll/image/upload/v1795371516/uv6yihrpsjurxuerkril_fsgc4d.webp",
+    gallery: [],
+  },
 
   {
-    id: 28,
+    id: 34,
     title: "Mueble de tv - Panel Blanco",
     category: "Sala",
     mainImg:
@@ -291,7 +348,7 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 29,
+    id: 35,
     title: "Mueble de tv grande",
     category: "Sala",
     mainImg:
@@ -299,7 +356,7 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 30,
+    id: 36,
     title: "Mueble de tv personalizado",
     category: "Sala",
     mainImg:
@@ -307,7 +364,23 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 31,
+    id: 37,
+    title: "Mueble de tv lacado Panel ",
+    category: "Sala",
+    mainImg:
+      "https://res.cloudinary.com/dwvruzkll/image/upload/v1795372596/fzept0k2igxywluixgqb_h2dfol.webp",
+    gallery: [],
+  },
+  {
+    id: 38,
+    title: "Mueble de tv Wengue y Blanco",
+    category: "Sala",
+    mainImg:
+      "https://res.cloudinary.com/dwvruzkll/image/upload/v1795372281/xq2dc8r1qz9aapmiviuz_ljpch6.webp",
+    gallery: [],
+  },
+  {
+    id: 39,
     title: "Centro de entretenimiento blanco",
     category: "Sala",
     mainImg:
@@ -315,7 +388,7 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 32,
+    id: 40,
     title: "Mueble de Tv Manzano con luz led",
     category: "Sala",
     mainImg:
@@ -323,7 +396,7 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 33,
+    id: 41,
     title: "Panel de Tv Rovere y Wengué",
     category: "Sala",
     mainImg:
@@ -331,7 +404,7 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 34,
+    id: 42,
     title: "Mueble de tv panel Gales Poro",
     category: "Sala",
     mainImg:
@@ -339,7 +412,7 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 35,
+    id: 43,
     title: "Mueble recibidor",
     category: "Sala",
     mainImg:
@@ -347,7 +420,7 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 36,
+    id: 44,
     title: "Recibidor de madera solida pino",
     category: "Sala",
     mainImg:
@@ -355,7 +428,7 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 37,
+    id: 45,
     title: "Mueble decorativo",
     category: "Sala",
     mainImg:
@@ -363,7 +436,7 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 38,
+    id: 46,
     title: "Repisas flotante tipo bar",
     category: "Sala",
     mainImg:
@@ -371,7 +444,7 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 39,
+    id: 47,
     title: "Bancos madera Seike",
     category: "Sala",
     mainImg:
@@ -380,7 +453,7 @@ export const proyectos: Proyecto[] = [
   },
 
   {
-    id: 40,
+    id: 48,
     title: "Escritorio Corporativo",
     category: "Oficina",
     mainImg:
@@ -388,7 +461,7 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 41,
+    id: 49,
     title: "Escritorio Lino",
     category: "Oficina",
     mainImg:
@@ -399,7 +472,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 42,
+    id: 50,
     title: "Estación de trabajo Roble Natural",
     category: "Oficina",
     mainImg:
@@ -409,7 +482,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 43,
+    id: 51,
     title: "Escritorio a medida",
     category: "Oficina",
     mainImg:
@@ -419,7 +492,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 44,
+    id: 52,
     title: "Escritorio personalizado",
     category: "Oficina",
     mainImg:
@@ -430,7 +503,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 45,
+    id: 53,
     title: "Escritorio blanco y negro",
     category: "Oficina",
     mainImg:
@@ -438,7 +511,7 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 46,
+    id: 54,
     title: "Archivador push con ruedas",
     category: "Oficina",
     mainImg:
@@ -446,7 +519,7 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 47,
+    id: 55,
     title: "Librero personalizado",
     category: "Oficina",
     mainImg:
@@ -454,7 +527,7 @@ export const proyectos: Proyecto[] = [
     gallery: [],
   },
   {
-    id: 48,
+    id: 56,
     title: "Muebles de exhibición con luz led",
     category: "Oficina",
     mainImg:
@@ -464,7 +537,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 49,
+    id: 57,
     title: "Muebles de Local Comercial",
     category: "Oficina",
     mainImg:
@@ -474,7 +547,7 @@ export const proyectos: Proyecto[] = [
     ],
   },
   {
-    id: 50,
+    id: 58,
     title: "Decorativo de Pared modular con luces",
     category: "Oficina",
     mainImg:
