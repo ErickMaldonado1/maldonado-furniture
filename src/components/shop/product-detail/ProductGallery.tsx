@@ -22,6 +22,7 @@ export function ProductGallery({
 }: ProductGalleryProps) {
   const [isZoomed, setIsZoomed] = useState(false);
   const [zoomIndex, setZoomIndex] = useState(selectedImage);
+  const [mobileSlide, setMobileSlide] = useState(0);
   const [watermarkedSrc, setWatermarkedSrc] = useState<string>("");
   const [watermarkFailed, setWatermarkFailed] = useState(false);
   const objectUrlRef = useRef<string>("");
@@ -147,7 +148,59 @@ export function ProductGallery({
 
   return (
     <>
-      <div className="flex flex-col gap-3 md:gap-4 w-full">
+      {images.length > 0 && (
+        <div className="lg:hidden relative w-full">
+          <div
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              if (el.clientWidth > 0) {
+                const idx = Math.round(el.scrollLeft / el.clientWidth);
+                setMobileSlide(idx);
+              }
+            }}
+            className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {images.map((img, idx) => (
+              <div
+                key={img.id || idx}
+                onClick={() => handleOpenZoom(idx)}
+                className="relative w-full shrink-0 snap-center aspect-[4/3] rounded-2xl overflow-hidden bg-zinc-50 dark:bg-zinc-900/40 border border-zinc-100 dark:border-zinc-800 cursor-zoom-in"
+              >
+                <Image
+                  src={img.url}
+                  alt={`${productName} vista ${idx + 1}`}
+                  fill
+                  priority={idx === 0}
+                  sizes="100vw"
+                  className="object-cover"
+                />
+              </div>
+            ))}
+          </div>
+
+          {images.length > 1 && (
+            <div className="flex items-center justify-between px-1 pt-1">
+              <div className="flex items-center gap-1.5">
+                {images.map((_, idx) => (
+                  <span
+                    key={idx}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      mobileSlide === idx
+                        ? "w-5 bg-[#4A3728] dark:bg-[#D4B896]"
+                        : "w-1.5 bg-zinc-300 dark:bg-zinc-700"
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                {mobileSlide + 1} / {images.length}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="hidden lg:flex flex-col gap-3 md:gap-4 w-full">
         {mainHero && (
           <div
             onClick={() => handleOpenZoom(selectedImage)}

@@ -80,9 +80,11 @@ async function SuspendedSmallSpacesCarousel() {
 async function SuspendedCategoryCarousel({
   title,
   categorySlug,
+  tinted = false,
 }: {
   title: string;
   categorySlug: string;
+  tinted?: boolean;
 }) {
   const products = await ProductService.getByCategory(
     categorySlug === "dormitorio"
@@ -97,6 +99,7 @@ async function SuspendedCategoryCarousel({
       products={products}
       title={title}
       categorySlug={categorySlug}
+      tinted={tinted}
     />
   );
 }
@@ -124,6 +127,7 @@ const HomePage = () => {
         <SuspendedCategoryCarousel
           title="Ideas para Dormitorio"
           categorySlug="dormitorio"
+          tinted
         />
       </Suspense>
       <ValueProps />
@@ -131,6 +135,7 @@ const HomePage = () => {
         <SuspendedCategoryCarousel
           title="Tu sala con estilo"
           categorySlug="sala"
+          tinted
         />
       </Suspense>
       <Suspense fallback={<CarouselSkeleton />}>

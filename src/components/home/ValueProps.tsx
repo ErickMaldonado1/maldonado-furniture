@@ -175,21 +175,16 @@ const ServiceCard = ({ service }: { service: (typeof services)[0] }) => {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       className={`
-        group relative flex flex-col items-start text-left h-full p-6 md:p-8 rounded-xl border transition-all duration-300
+        group relative flex flex-col items-start text-left h-full p-6 md:p-7 rounded-2xl border transition-all duration-300
         ${
           hovered
-            ? "border-[#4A3728]/40 bg-white dark:bg-zinc-900/50 shadow-sm"
-            : "border-zinc-100 dark:border-white/5 bg-zinc-50/50 dark:bg-zinc-900/30 md:bg-transparent md:border-transparent"
+            ? "border-[#4A3728]/40 dark:border-[#D4B896]/40 bg-white dark:bg-zinc-900/70 shadow-md -translate-y-0.5"
+            : "border-zinc-200/80 dark:border-white/10 bg-[#FAF9F7] dark:bg-zinc-900/40"
         }
       `}
     >
-      <m.div
-        animate={
-          hovered
-            ? { x: 5, rotate: 5, scale: 1.05 }
-            : { x: 0, rotate: 0, scale: 1 }
-        }
-        className="w-12 h-12 md:w-14 md:h-14 rounded-lg bg-white dark:bg-zinc-950 flex items-center justify-center text-[#4A3728] dark:text-[#D4B896] mb-5 border border-zinc-200 dark:border-white/10 shadow-sm group-hover:bg-[#4A3728] group-hover:text-white transition-colors duration-300"
+      <div
+        className="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-white dark:bg-zinc-950 flex items-center justify-center text-[#4A3728] dark:text-[#D4B896] mb-5 border border-zinc-200 dark:border-white/10 shadow-xs group-hover:bg-[#4A3728] group-hover:text-white group-hover:scale-105 transition-all duration-300"
       >
         <Icon
           width={24}
@@ -198,7 +193,7 @@ const ServiceCard = ({ service }: { service: (typeof services)[0] }) => {
           strokeWidth={1.5}
           aria-hidden="true"
         />
-      </m.div>
+      </div>
 
       <div className="flex-1 flex flex-col w-full">
         <span className="label-premium text-[#4A3728] dark:text-[#D4B896] mb-1 font-semibold">

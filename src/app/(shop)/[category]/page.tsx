@@ -245,7 +245,7 @@ export default async function CategoryPage({ params }: Props) {
   };
 
   return (
-    <main className="mt-20 min-h-screen">
+    <main className="pt-20 md:pt-28 lg:pt-32 min-h-screen">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -297,23 +297,23 @@ export default async function CategoryPage({ params }: Props) {
             </div>
           </div>
 
-          <div className="grid grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-4">
             {categoryConfig.subcategories?.slice(0, 8).map((sub) => (
               <Link
                 key={sub.sub}
                 href={sub.href}
-                className="group flex flex-col items-center gap-2.5"
+                className="group flex flex-col items-center gap-2.5 p-2 rounded-xl border border-zinc-200/70 dark:border-zinc-800/80 bg-[#FAF9F7]/60 dark:bg-zinc-900/40 hover:border-[#4A3728]/50 dark:hover:border-[#D4B896]/50 hover:shadow-sm transition-all duration-300"
               >
-                <div className="w-16 h-16 sm:w-24 sm:h-24 md:w-32 md:h-32 rounded-full overflow-hidden ring-2 ring-zinc-100 dark:ring-zinc-800 group-hover:ring-[#4A3728] transition-all duration-500 p-1 bg-white dark:bg-zinc-900 shadow-sm relative">
+                <div className="w-full aspect-[4/3] rounded-lg overflow-hidden bg-white dark:bg-zinc-900 relative">
                   <Image
                     src={sub.imageSrc}
                     fill
-                    className="p-1.5 sm:p-2 object-contain rounded-full transition-transform duration-700 ease-in-out group-hover:scale-110"
+                    className="p-2 object-contain transition-transform duration-500 ease-out group-hover:scale-105"
                     alt={sub.label}
-                    sizes="(max-width: 640px) 64px, (max-width: 768px) 96px, 128px"
+                    sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 180px"
                   />
                 </div>
-                <span className="text-xs sm:text-sm font-medium text-zinc-500 group-hover:text-zinc-900 dark:group-hover:text-white text-center transition-colors">
+                <span className="text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300 group-hover:text-zinc-950 dark:group-hover:text-white text-center transition-colors pb-1">
                   {sub.label}
                 </span>
               </Link>

@@ -1,4 +1,5 @@
-import { Trash, XMark } from "@/utils/icons/actions";
+import { Trash } from "@/utils/icons/actions";
+import { FiCheck } from "react-icons/fi";
 import { FilterSection } from "./FilterSection";
 import { ColorFilter } from "./ColorFilter";
 
@@ -40,8 +41,9 @@ export const FilterGroup = ({
           ${isActive ? "bg-[#4A3728] border-[#4A3728]" : "border-zinc-300 dark:border-zinc-700"}
         `}
       >
-        <XMark
-          className={`text-white w-3 h-3 transition-opacity ${isActive ? "opacity-100" : "opacity-0"}`}
+        <FiCheck
+          className={`text-white w-2.5 h-2.5 transition-opacity ${isActive ? "opacity-100" : "opacity-0"}`}
+          aria-hidden="true"
         />
       </div>
 

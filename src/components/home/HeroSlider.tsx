@@ -168,7 +168,7 @@ const HeroSlider = () => {
                 <Link
                   href={slides[current].link}
                   aria-label={`Explorar colección de ${slides[current].title}`}
-                  className="inline-flex items-center gap-3 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider text-white bg-transparent border border-white/40 hover:bg-white hover:text-black hover:border-white transition-all duration-300 shadow-sm group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white active:scale-95 cursor-pointer backdrop-blur-xs"
+                  className="inline-flex items-center gap-3 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider text-zinc-950 bg-white border border-white hover:bg-[#D4B896] hover:border-[#D4B896] transition-all duration-300 shadow-lg group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white active:scale-95 cursor-pointer"
                 >
                   <span>Ver colección</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" />

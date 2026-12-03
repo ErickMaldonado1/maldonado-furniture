@@ -113,44 +113,62 @@ const CategoryShowcase = () => {
             <ArrowNarrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform text-[#4A3728]" aria-hidden="true" />
           </Link>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4">
-          {categories.map((cat, idx) => (
-            <Link
-              key={idx}
-              href={cat.href}
-              aria-label={`Ver colección ${cat.name}`}
-              className={`group relative overflow-hidden rounded-lg bg-zinc-100 dark:bg-zinc-900 transition-all duration-700 shadow-sm hover:shadow-xl flex flex-col justify-end aspect-[4/5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#634E3A] ${
-                idx >= 8 ? "hidden sm:flex" : "flex"
-              }`}
-            >
-              <Image
-                src={cat.image}
-                alt={cat.name}
-                fill
-                loading="lazy"
-                className="object-cover object-center transition-transform duration-1000 group-hover:scale-105"
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
-              />
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-12 gap-3 md:gap-4">
+          {categories.map((cat, idx) => {
+            const layoutClass =
+              idx < 2
+                ? "lg:col-span-6 aspect-[4/4] lg:aspect-[16/10]"
+                : idx < 6
+                  ? "lg:col-span-3 aspect-[4/4]"
+                  : "lg:col-span-2 aspect-[4/4] lg:aspect-[4/5]";
 
-              <div className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-black/85 via-black/40 to-transparent pointer-events-none transition-opacity duration-500" />
+            return (
+              <Link
+                key={idx}
+                href={cat.href}
+                aria-label={`Ver colección ${cat.name}`}
+                className={`group relative overflow-hidden rounded-2xl bg-zinc-100 dark:bg-zinc-900 transition-all duration-500 shadow-xs hover:shadow-xl flex flex-col justify-end focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#634E3A] ${layoutClass}`}
+              >
+                <Image
+                  src={cat.image}
+                  alt={cat.name}
+                  fill
+                  loading="lazy"
+                  className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                  sizes={
+                    idx < 2
+                      ? "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 50vw"
+                      : "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 22vw"
+                  }
+                />
 
-              <div className="absolute inset-0 p-3 sm:p-4 flex flex-col justify-end z-10">
-                <div className="translate-y-1 group-hover:translate-y-0 transition-transform duration-500">
-                  <h3 className="text-xs sm:text-sm font-medium text-white mb-1  leading-snug drop-shadow-sm">
-                    {cat.name}
-                  </h3>
+                <div className="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-black/85 via-black/45 to-transparent pointer-events-none transition-opacity duration-300" />
 
-                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all duration-500">
-                    <span className="text-xs font-medium tracking-wider uppercase text-white">
-                      Explorar
-                    </span>
-                    <div className="w-2.5 h-px bg-[#A98B6C]" />
-                    <ArrowNarrowRight className="w-3 h-3 text-[#A98B6C] transition-transform" />
+                <div className="absolute inset-0 p-3.5 sm:p-4 flex flex-col justify-end z-10">
+                  <div className="space-y-1">
+                    {cat.tag && (
+                      <span className="inline-block text-[10px] font-semibold uppercase tracking-widest text-[#D4B896]">
+                        {cat.tag}
+                      </span>
+                    )}
+                    <div className="flex items-center justify-between gap-2">
+                      <h3
+                        className={`font-medium text-white leading-snug drop-shadow-sm ${
+                          idx < 2 ? "text-base sm:text-xl" : "text-xs sm:text-sm"
+                        }`}
+                      >
+                        {cat.name}
+                      </h3>
+                      <ArrowNarrowRight
+                        className="w-3.5 h-3.5 text-[#D4B896] shrink-0 transition-transform duration-300 group-hover:translate-x-1"
+                        aria-hidden="true"
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            </Link>
-          ))}
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>

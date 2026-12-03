@@ -11,11 +11,11 @@ import { useCartStore } from "@/store/cart-store";
 import { useFavoritesStore } from "@/store/favorites-store";
 import { slugify } from "@/utils/slug_url";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ProductWithRelations } from "@/types/product-service";
 import cloudinaryLoader from "@/utils/cloudinaryLoader";
+import { COLOR_MAP } from "@/utils/filter-textures";
 import { Whatsapp } from "@/utils/icons/social";
-import { FiArrowUp, FiArrowRight, FiMaximize2 } from "react-icons/fi";
 
 interface ProductCardProps {
   product: ProductWithRelations;
@@ -69,6 +69,30 @@ export default function ProductCard({
     ? product.price - (product.price * (product.discount ?? 0)) / 100
     : product.price;
   const cartStatus = isMounted && inCart;
+
+  const colorSwatches = useMemo(() => {
+    const rawColors = [
+      ...(Array.isArray(product.variants)
+        ? product.variants.map((v) => v.color).filter(Boolean)
+        : []),
+      ...(Array.isArray(product.colors) ? product.colors : []),
+    ] as string[];
+
+    const unique = Array.from(
+      new Set(rawColors.map((c) => c.trim()).filter(Boolean)),
+    );
+
+    return unique.map((name) => {
+      const lower = name.toLowerCase();
+      const mapKey = Object.keys(COLOR_MAP).find(
+        (k) => k.toLowerCase() === lower,
+      );
+      return {
+        name,
+        hex: mapKey ? COLOR_MAP[mapKey] : "#C8B8A6",
+      };
+    });
+  }, [product.variants, product.colors]);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -168,9 +192,9 @@ export default function ProductCard({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.3, delay: index * 0.05 }}
-      className="group bg-white dark:bg-[#1C1C1C] flex flex-col h-full border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden transition-all duration-300 shadow-sm hover:shadow-xl cursor-default"
+      className="group bg-white dark:bg-[#161616] flex flex-col h-full border border-zinc-200/80 dark:border-zinc-800/90 hover:border-[#4A3728]/35 dark:hover:border-[#D4B896]/30 rounded-2xl overflow-hidden transition-all duration-300 shadow-xs hover:shadow-lg cursor-default"
     >
-      <div className="relative w-full aspect-square overflow-hidden group/img">
+      <div className="relative w-full aspect-square overflow-hidden bg-zinc-100 dark:bg-zinc-900 group/img">
         <Link
           href={productPath}
           aria-label={`Ver detalles de ${product.name}`}
@@ -197,17 +221,11 @@ export default function ProductCard({
               alt={`${product.name} - Vista alternativa`}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 320px"
-              className={`object-cover object-center transition-all duration-700 group-hover/img:scale-105 absolute inset-0 z-10 ${
+              className={`object-cover object-center transition-all duration-500 group-hover/img:scale-105 absolute inset-0 z-10 ${
                 isHovered && !imgError2 ? "opacity-100" : "opacity-0"
               }`}
             />
           )}
-
-          <div className="absolute inset-0 bg-black/20 opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 flex items-center justify-center z-20">
-            <span className="bg-white/90 backdrop-blur-md text-zinc-900 px-6 py-2.5 rounded-full label-premium shadow-xl transform translate-y-4 group-hover/img:translate-y-0 transition-transform duration-500 font-bold">
-              Ver Detalles
-            </span>
-          </div>
         </Link>
 
         <div className="absolute top-2 right-2 z-30 flex flex-col gap-2">
@@ -261,51 +279,57 @@ export default function ProductCard({
         )}
       </div>
 
-      <div className="p-2 sm:p-3 flex flex-col flex-1 cursor-default">
-        <div className="flex-1">
+      <div className="p-3 sm:p-4 flex flex-col flex-1 gap-2 cursor-default">
+        <div className="flex-1 space-y-1.5">
           <Link
             href={productPath}
             title={product.name}
-            className="focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#634E3A] rounded"
+            className="focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#634E3A] rounded block"
           >
-            <h3 className="text-base sm:text-lg font-normal text-zinc-900 dark:text-zinc-100 line-clamp-2 leading-snug hover:text-[#7A5C3E] dark:hover:text-[#A98B6C] transition-colors duration-200 mb-2">
+            <h3 className="text-sm sm:text-base font-medium text-zinc-900 dark:text-zinc-100 line-clamp-2 min-h-[2.5rem] sm:min-h-[2.85rem] leading-snug group-hover:text-[#4A3728] dark:group-hover:text-[#D4B896] transition-colors duration-200">
               {product.name}
             </h3>
           </Link>
 
-          {product.variants?.[0]?.dimensions && (
-            <div className="flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 mb-2">
-              <div className="flex items-center gap-1.5 p-1 px-2 bg-zinc-100 dark:bg-zinc-800/80 rounded-md border border-zinc-200/60 dark:border-zinc-700/40">
-                <span className="flex items-center gap-1" title="Alto">
-                  <FiArrowUp className="w-3 h-3 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
-                  {product.variants[0].dimensions.height}
-                </span>
-                <span
-                  className="w-px h-2.5 bg-zinc-300 dark:bg-zinc-600 mx-0.5"
-                  aria-hidden="true"
-                />
-                <span className="flex items-center gap-1" title="Ancho">
-                  <FiArrowRight className="w-3 h-3 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
-                  {product.variants[0].dimensions.width}
-                </span>
-                <span
-                  className="w-px h-2.5 bg-zinc-300 dark:bg-zinc-600 mx-0.5"
-                  aria-hidden="true"
-                />
-                <span className="flex items-center gap-1" title="Profundidad">
-                  <FiMaximize2 className="w-3 h-3 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
-                  {product.variants[0].dimensions.depth}
-                  <span className="font-medium text-zinc-600 dark:text-zinc-400">cm</span>
-                </span>
+          <div className="flex items-center justify-between gap-2 min-h-[1.25rem]">
+            {product.variants?.[0]?.dimensions ? (
+              <p
+                className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 tracking-wide truncate"
+                title={`Alto ${product.variants[0].dimensions.height}cm × Ancho ${product.variants[0].dimensions.width}cm × Profundidad ${product.variants[0].dimensions.depth}cm`}
+              >
+                {product.variants[0].dimensions.height} × {product.variants[0].dimensions.width} × {product.variants[0].dimensions.depth} cm
+              </p>
+            ) : (
+              <span />
+            )}
+
+            {colorSwatches.length > 0 && (
+              <div
+                className="flex items-center gap-1 shrink-0"
+                aria-label={`${colorSwatches.length} acabados disponibles`}
+              >
+                {colorSwatches.slice(0, 3).map((swatch) => (
+                  <span
+                    key={swatch.name}
+                    title={swatch.name}
+                    className="w-3 h-3 rounded-full ring-1 ring-black/15 dark:ring-white/20 shrink-0"
+                    style={{ backgroundColor: swatch.hex }}
+                  />
+                ))}
+                {colorSwatches.length > 3 && (
+                  <span className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
+                    +{colorSwatches.length - 3}
+                  </span>
+                )}
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-zinc-100 dark:border-white/5">
+        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-zinc-100 dark:border-white/5">
           <div className="flex flex-col items-start cursor-default min-w-0">
             {hasDiscount && (
-              <span className="text-sm font-medium text-zinc-600 dark:text-zinc-300 line-through leading-tight mb-1">
+              <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400 line-through leading-tight mb-0.5">
                 <span className="sr-only">Precio original: </span>
                 ${product.price.toLocaleString()}
               </span>
@@ -319,21 +343,19 @@ export default function ProductCard({
             </span>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={handleWhatsAppQuote}
               title={`Cotizar ${product.name} por WhatsApp`}
               aria-label={`Cotizar ${product.name} por WhatsApp`}
-              className="h-9 px-2.5 sm:px-3 rounded-lg bg-[#166534] hover:bg-[#14532d] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#141414] flex items-center justify-center gap-1.5 text-xs uppercase font-bold tracking-wider transition-all shadow-xs active:scale-95 cursor-pointer"
+              className="h-8 w-8 sm:h-9 sm:w-auto sm:px-2.5 rounded-lg bg-emerald-50 text-[#166534] border border-emerald-700/20 hover:bg-[#166534] hover:text-white dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-500/30 dark:hover:bg-emerald-700 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] flex items-center justify-center gap-1 text-xs font-semibold transition-colors active:scale-95 cursor-pointer"
             >
               <Whatsapp
-                className="w-3.5 h-3.5 text-white shrink-0"
+                className="w-3.5 h-3.5 shrink-0"
                 aria-hidden="true"
               />
-              <span className="hidden sm:inline text-white font-bold">
-                Cotizar
-              </span>
+              <span className="hidden md:inline">Cotizar</span>
             </button>
 
             <button
@@ -350,10 +372,10 @@ export default function ProductCard({
                   ? `${product.name} en la cesta`
                   : `Añadir ${product.name} al carrito`
               }
-              className={`h-9 px-2 sm:px-2.5 rounded-lg flex items-center justify-center gap-1 text-xs font-medium transition-all shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-white ${
+              className={`h-8 w-8 sm:h-9 sm:w-9 rounded-lg flex items-center justify-center text-xs font-medium transition-all shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-white ${
                 cartStatus
                   ? "bg-zinc-200 text-zinc-700 cursor-not-allowed dark:bg-zinc-800 dark:text-zinc-300"
-                  : "bg-[#141414] text-white hover:bg-zinc-800 active:scale-95 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
+                  : "bg-[#141414] text-white hover:bg-[#4A3728] active:scale-95 dark:bg-white dark:text-black dark:hover:bg-[#D4B896]"
               }`}
             >
               <AnimatePresence mode="wait">

@@ -12,12 +12,14 @@ interface Props {
   products: ProductWithRelations[];
   title: string;
   categorySlug: string;
+  tinted?: boolean;
 }
 
 export default function CategoryCarousel({
   products: initialProducts,
   title,
   categorySlug,
+  tinted = false,
 }: Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -92,7 +94,13 @@ export default function CategoryCarousel({
   if (products.length === 0) return null;
 
   return (
-    <section className="py-8 md:py-14 bg-white dark:bg-[#050505] transition-colors duration-500 overflow-hidden">
+    <section
+      className={`py-8 md:py-14 transition-colors duration-500 overflow-hidden ${
+        tinted
+          ? "bg-[#FAF9F7] dark:bg-[#080808] border-y border-zinc-200/50 dark:border-white/5"
+          : "bg-white dark:bg-[#050505]"
+      }`}
+    >
       <div className="max-w-360 mx-auto px-4 sm:px-6 text-center sm:text-left">
         <div className="flex items-center justify-between mb-6 md:mb-10 border-b border-zinc-100 dark:border-zinc-800/50 pb-6">
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-medium text-zinc-900 dark:text-white leading-none">

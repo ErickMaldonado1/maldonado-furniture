@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
 import { useCartStore } from "@/store/cart-store";
 import { useFavoritesStore } from "@/store/favorites-store";
@@ -65,8 +65,25 @@ export function ProductDetailClient({
 
   const [quantity, setQuantity] = useState(1);
   const [mounted, setMounted] = useState(false);
+  const [showStickyMobileBar, setShowStickyMobileBar] = useState(false);
+  const actionsTriggerRef = useRef<HTMLDivElement | null>(null);
   const { addToCart, isInCart } = useCartStore();
   const { isFavorite, toggleFavorite } = useFavoritesStore();
+
+  useEffect(() => {
+    const target = actionsTriggerRef.current;
+    if (!target || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setShowStickyMobileBar(!entry.isIntersecting);
+      },
+      { threshold: 0.1 },
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     setMounted(true);
@@ -352,32 +369,37 @@ export function ProductDetailClient({
             selectedSize={selectedSize}
             selectedDimension={selectedDimension}
             onOpenDrawer={handleOpenDrawer}
+            onSelectColor={handleSelectColor}
+            onSelectSize={handleSelectSize}
+            dbColors={dbColors}
           />
 
-          <ProductActions
-            productId={product.id}
-            variantId={selectedVariant?.id || product.variants?.[0]?.id}
-            image={filteredImages[selectedImageIndex]?.url || product.images?.[0]?.url || ""}
-            category={product.category ?? undefined}
-            subcategory={product.subcategory ?? undefined}
-            productName={selectedVariant?.name || product.name}
-            sku={selectedVariant?.sku || product.sku}
-            color={selectedColor || selectedVariant?.color || ""}
-            size={selectedSize || selectedVariant?.sizeLabel || ""}
-            quantity={quantity}
-            setQuantity={setQuantity}
-            onAddToCart={handleAddToCart}
-            isInCart={inCart}
-            isFav={isFav}
-            onToggleFav={handleToggleFav}
-            price={basePrice}
-            finalPrice={finalPrice}
-            discount={product.discount}
-            deliveryDays={product.deliveryDays}
-            dimensions={selectedVariant?.dimensions}
-            materials={product.materials as string[]}
-            careInstructions={(product as any).careInstructions}
-          />
+          <div ref={actionsTriggerRef}>
+            <ProductActions
+              productId={product.id}
+              variantId={selectedVariant?.id || product.variants?.[0]?.id}
+              image={filteredImages[selectedImageIndex]?.url || product.images?.[0]?.url || ""}
+              category={product.category ?? undefined}
+              subcategory={product.subcategory ?? undefined}
+              productName={selectedVariant?.name || product.name}
+              sku={selectedVariant?.sku || product.sku}
+              color={selectedColor || selectedVariant?.color || ""}
+              size={selectedSize || selectedVariant?.sizeLabel || ""}
+              quantity={quantity}
+              setQuantity={setQuantity}
+              onAddToCart={handleAddToCart}
+              isInCart={inCart}
+              isFav={isFav}
+              onToggleFav={handleToggleFav}
+              price={basePrice}
+              finalPrice={finalPrice}
+              discount={product.discount}
+              deliveryDays={product.deliveryDays}
+              dimensions={selectedVariant?.dimensions}
+              materials={product.materials as string[]}
+              careInstructions={(product as any).careInstructions}
+            />
+          </div>
         </div>
         <div className="order-3 lg:col-span-7 lg:col-start-1 lg:row-start-2">
           <ProductDetailsContent
@@ -412,6 +434,38 @@ export function ProductDetailClient({
       />
       <RelatedProductsSection relatedProducts={relatedProducts} />
       <RecentlyViewed currentProduct={product} />
+
+      {showStickyMobileBar && (
+        <div className="lg:hidden fixed bottom-4 left-3 right-22 z-40 rounded-2xl bg-white/95 dark:bg-[#0c0c0c]/95 backdrop-blur-xl border border-zinc-200 dark:border-zinc-800 px-3.5 py-2.5 shadow-xl flex items-center justify-between gap-2.5">
+          <div className="min-w-0">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+              {selectedVariant?.name || product.name}
+            </p>
+            <p className="text-lg font-semibold text-zinc-900 dark:text-white leading-tight">
+              $
+              {finalPrice.toLocaleString("es-EC", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={inCart ? undefined : handleAddToCart}
+              disabled={inCart}
+              className={`h-10 px-4 rounded-full text-xs font-semibold uppercase tracking-wider transition-all ${
+                inCart
+                  ? "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
+                  : "bg-[#141414] text-white dark:bg-white dark:text-zinc-950 active:scale-95"
+              }`}
+            >
+              {inCart ? "En la cesta" : "Añadir"}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

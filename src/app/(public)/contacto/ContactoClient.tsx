@@ -170,7 +170,7 @@ export default function ContactoPage() {
               </h2>
               <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
                 Visítanos en nuestro taller bajo previa cita para revisar
-                muestrarios físicos y planificar tu espacio.
+                muestrarios físicos.
               </p>
             </div>
 

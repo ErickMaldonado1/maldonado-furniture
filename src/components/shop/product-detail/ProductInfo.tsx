@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { CheckBadge } from "@/utils/icons/layout";
 import { ProductWithRelations } from "@/types/product-service";
+import { slugify } from "@/utils/slug_url";
 
 interface ProductInfoProps {
   product: ProductWithRelations;
@@ -12,12 +14,10 @@ export function ProductInfo({ product, selectedVariant }: ProductInfoProps) {
   const currentSKU = selectedVariant?.sku || product.sku || "";
   const currentTitle = selectedVariant?.name || product.name;
 
-  const categoryText = product.category
-    ? product.category.toUpperCase()
-    : "DORMITORIO";
-  const subcategoryText = product.subcategory
-    ? product.subcategory.toUpperCase()
-    : "CAMAS-LINEALES";
+  const categoryLabel = product.category || "Dormitorio";
+  const subcategoryLabel = product.subcategory || "Camas Lineales";
+  const categorySlug = slugify(categoryLabel);
+  const subcategorySlug = slugify(subcategoryLabel);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -28,18 +28,27 @@ export function ProductInfo({ product, selectedVariant }: ProductInfoProps) {
 
   return (
     <div className="space-y-3.5">
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">
-        <span className="hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer transition-colors">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">
+        <Link
+          href="/"
+          className="hover:text-zinc-900 dark:hover:text-white transition-colors"
+        >
           Inicio
-        </span>
-        <span className="text-zinc-300 dark:text-zinc-600">/</span>
-        <span className="hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer transition-colors">
-          {categoryText}
-        </span>
-        <span className="text-zinc-300 dark:text-zinc-600">/</span>
-        <span className="text-zinc-800 dark:text-zinc-200">
-          {subcategoryText}
-        </span>
+        </Link>
+        <span className="text-zinc-300 dark:text-zinc-600" aria-hidden="true">/</span>
+        <Link
+          href={`/${categorySlug}`}
+          className="hover:text-zinc-900 dark:hover:text-white transition-colors"
+        >
+          {categoryLabel}
+        </Link>
+        <span className="text-zinc-300 dark:text-zinc-600" aria-hidden="true">/</span>
+        <Link
+          href={`/${categorySlug}/${subcategorySlug}`}
+          className="text-zinc-800 dark:text-zinc-200 hover:text-[#4A3728] dark:hover:text-[#D4B896] transition-colors"
+        >
+          {subcategoryLabel}
+        </Link>
       </nav>
 
       <div>

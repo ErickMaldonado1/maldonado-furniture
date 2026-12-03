@@ -33,10 +33,7 @@ export default function NewsletterForm() {
   };
 
   return (
-    <div className="w-full space-y-4">
-      <p className="text-sm text-zinc-400 font-medium">
-        Sé el primero en ver nuestras últimas actualizaciones.
-      </p>
+    <div className="w-full">
       <form className="relative flex items-center" onSubmit={handleSubscribe}>
         <label htmlFor="newsletter-email" className="sr-only">
           Correo electrónico para novedades

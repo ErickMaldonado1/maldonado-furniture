@@ -20,8 +20,7 @@ export default function FeaturedCarousel({
   highlightWord = "Destacados",
   subtitle,
 }: FeaturedProps) {
-  const [products, setProducts] = useState(initialProducts.slice(0, 5));
-  const [hasLoadedExtra, setHasLoadedExtra] = useState(false);
+  const products = initialProducts;
   const [visibleCount, setVisibleCount] = useState(4);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -29,15 +28,6 @@ export default function FeaturedCarousel({
   const maxIndex = useMemo(() => {
     return Math.max(0, products.length - visibleCount);
   }, [products.length, visibleCount]);
-  useEffect(() => {
-    if (initialProducts.length > 5 && !hasLoadedExtra) {
-      const timer = setTimeout(() => {
-        setProducts(initialProducts);
-        setHasLoadedExtra(true);
-      }, 2000);
-      return () => clearTimeout(timer);
-    }
-  }, [initialProducts, hasLoadedExtra]);
 
   useEffect(() => {
     const updateCount = () => {

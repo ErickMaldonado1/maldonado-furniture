@@ -87,7 +87,6 @@ export function ProductDetailsContent({
 
       <div className="p-5 sm:p-6 rounded-2xl bg-[#FDFCFB] dark:bg-zinc-900/40 border border-[#8B735B]/30 space-y-4">
         <div className="flex items-center gap-2 text-[#4A3728] dark:text-[#C4A482]">
-          <Sparkles className="w-4 h-4" />
           <h3 className="label-premium text-[#4A3728] dark:text-[#C4A482]">
             Opciones de Personalización Disponibles
           </h3>

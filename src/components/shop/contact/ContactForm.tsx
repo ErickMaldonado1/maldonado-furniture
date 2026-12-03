@@ -76,7 +76,7 @@ export function ContactForm({
             </span>
           </h2>
           <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mt-1">
-            Completa el formulario y te enviaremos una respuesta y proforma
+            Completa el formulario y te enviaremos una respuesta con proforma
             técnica a la brevedad.
           </p>
         </div>
@@ -95,7 +95,7 @@ export function ContactForm({
               {...register("name")}
               id="contact-name"
               type="text"
-              placeholder="Ej. Andrés Morales"
+              placeholder="Ej. Muebles Maldonado"
               aria-invalid={errors.name ? "true" : "false"}
               className={`w-full px-3.5 py-2.5 rounded-xl border ${
                 errors.name
@@ -156,7 +156,7 @@ export function ContactForm({
             {...register("email")}
             id="contact-email"
             type="email"
-            placeholder="tu.correo@ejemplo.com"
+            placeholder="user@mueblesmaldonado.com"
             aria-invalid={errors.email ? "true" : "false"}
             className={`w-full px-3.5 py-2.5 rounded-xl border ${
               errors.email
@@ -270,8 +270,8 @@ export function ContactForm({
       className="py-16 md:py-24 px-4 sm:px-6 md:px-8 max-w-6xl mx-auto"
     >
       <div className="bg-white dark:bg-[#0D0D0D] border border-zinc-200/90 dark:border-zinc-800 rounded-3xl shadow-xl overflow-hidden flex flex-col lg:flex-row transition-colors">
-        <div className="w-full lg:w-5/12 relative min-h-80 lg:min-h-full flex flex-col justify-between p-8 sm:p-10 bg-gradient-to-br from-zinc-900 to-black text-white overflow-hidden">
-          <div className="absolute inset-0 opacity-40 mix-blend-overlay pointer-events-none">
+        <div className="w-full lg:w-5/12 relative min-h-80 lg:min-h-full flex flex-col justify-between p-8 sm:p-10 bg-zinc-900 to-black text-white overflow-hidden">
+          <div className="absolute inset-0 opacity-90 mix-blend-overlay pointer-events-none">
             <Image
               src="https://res.cloudinary.com/dwvruzkll/image/upload/v1769210579/contact-page_cbg6y3.webp"
               alt="Taller Maldonado Muebles"
@@ -285,7 +285,7 @@ export function ContactForm({
           <div className="relative z-10 space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold tracking-wider text-[#D4B896] uppercase">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              Taller Maldonado
+              Muebles Maldonado
             </div>
 
             <h3 className="text-2xl sm:text-3xl font-medium tracking-tight text-white leading-snug">
@@ -294,8 +294,7 @@ export function ContactForm({
 
             <p className="text-xs sm:text-sm text-zinc-300 font-normal leading-relaxed">
               Diseñamos, fabricamos e instalamos en Quito sin intermediarios.
-              Recibe orientación técnica directa de nuestros carpinteros y
-              ebanistas.
+              Recibe orientación técnica directa de nuestros colaboradores. 
             </p>
           </div>
 

@@ -153,7 +153,7 @@ const RegisterForm = ({ onSuccess, onSwitchToLogin }: RegisterFormProps) => {
               <input
                 {...register("name")}
                 type="text"
-                placeholder="Ej. Carlos Paredes"
+                placeholder="Ej. Muebles Maldonado"
                 disabled={loading}
                 className={`w-full rounded-xl border bg-zinc-50/50 dark:bg-zinc-900/50 py-3 pl-10 pr-4 text-xs font-medium text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none transition-all ${
                   errors.name
@@ -178,7 +178,7 @@ const RegisterForm = ({ onSuccess, onSwitchToLogin }: RegisterFormProps) => {
               <input
                 {...register("email")}
                 type="email"
-                placeholder="usuario@ejemplo.com"
+                placeholder="user@mueblesmaldonado.com"
                 disabled={loading}
                 className={`w-full rounded-xl border bg-zinc-50/50 dark:bg-zinc-900/50 py-3 pl-10 pr-4 text-xs font-medium text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none transition-all ${
                   errors.email
@@ -314,7 +314,7 @@ const RegisterForm = ({ onSuccess, onSwitchToLogin }: RegisterFormProps) => {
                   <span>Creando Cuenta...</span>
                 </div>
               ) : (
-                <span>Registrarme</span>
+                <span>Registrarse</span>
               )}
             </button>
           </div>

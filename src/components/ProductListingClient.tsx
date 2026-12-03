@@ -161,6 +161,93 @@ export default function ProductListingClient({
             </div>
           </div>
 
+          {(filters.categories.length > 0 ||
+            filters.subcategories.length > 0 ||
+            filters.colors.length > 0 ||
+            filters.styles.length > 0 ||
+            filters.materials.length > 0 ||
+            filters.priceRange[1] < (availableOptions.maxPrice || 1500)) && (
+            <div className="flex flex-wrap items-center gap-2 mb-6">
+              {filters.categories.map((val) => (
+                <button
+                  key={`cat-${val}`}
+                  type="button"
+                  onClick={() => toggleFilter("categories", val)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-[#4A3728] cursor-pointer"
+                >
+                  <span>{val}</span>
+                  <XMark className="w-3 h-3" aria-hidden="true" />
+                </button>
+              ))}
+              {filters.subcategories.map((val) => (
+                <button
+                  key={`sub-${val}`}
+                  type="button"
+                  onClick={() => toggleFilter("subcategories", val)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-[#4A3728] cursor-pointer"
+                >
+                  <span>{val}</span>
+                  <XMark className="w-3 h-3" aria-hidden="true" />
+                </button>
+              ))}
+              {filters.colors.map((val) => (
+                <button
+                  key={`col-${val}`}
+                  type="button"
+                  onClick={() => toggleFilter("colors", val)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-[#4A3728] cursor-pointer"
+                >
+                  <span>Color: {val}</span>
+                  <XMark className="w-3 h-3" aria-hidden="true" />
+                </button>
+              ))}
+              {filters.styles.map((val) => (
+                <button
+                  key={`sty-${val}`}
+                  type="button"
+                  onClick={() => toggleFilter("styles", val)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-[#4A3728] cursor-pointer"
+                >
+                  <span>{val}</span>
+                  <XMark className="w-3 h-3" aria-hidden="true" />
+                </button>
+              ))}
+              {filters.materials.map((val) => (
+                <button
+                  key={`mat-${val}`}
+                  type="button"
+                  onClick={() => toggleFilter("materials", val)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-[#4A3728] cursor-pointer"
+                >
+                  <span>{val}</span>
+                  <XMark className="w-3 h-3" aria-hidden="true" />
+                </button>
+              ))}
+              {filters.priceRange[1] < (availableOptions.maxPrice || 1500) && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFilters((prev) => ({
+                      ...prev,
+                      priceRange: [0, availableOptions.maxPrice || 1500],
+                    }))
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-[#4A3728] cursor-pointer"
+                >
+                  <span>Hasta ${filters.priceRange[1].toLocaleString()}</span>
+                  <XMark className="w-3 h-3" aria-hidden="true" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="text-xs font-semibold text-[#4A3728] dark:text-[#D4B896] hover:underline px-2 py-1 cursor-pointer"
+              >
+                Limpiar todo
+              </button>
+            </div>
+          )}
+
           <AnimatePresence mode="wait">
             {filteredProducts.length > 0 ? (
               <motion.div

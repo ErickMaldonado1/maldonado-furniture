@@ -119,11 +119,6 @@ const LoginForm = ({ onSuccess, onSwitchToRegister }: LoginFormProps) => {
               priority
             />
           </Link>
-          <div>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Accede a tus pedidos, personalizaciones y catálogo
-            </p>
-          </div>
         </header>
 
         <form
@@ -146,7 +141,7 @@ const LoginForm = ({ onSuccess, onSwitchToRegister }: LoginFormProps) => {
               <input
                 {...register("email")}
                 type="email"
-                placeholder="usuario@ejemplo.com"
+                placeholder="user@mueblesmaldonado.com"
                 disabled={isAnyLoading}
                 className={`w-full rounded-xl border bg-zinc-50/50 dark:bg-zinc-900/50 py-3 pl-10 pr-4 text-xs font-medium text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none transition-all ${
                   errors.email

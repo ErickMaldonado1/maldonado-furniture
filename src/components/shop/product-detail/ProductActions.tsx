@@ -69,6 +69,7 @@ export function ProductActions({
   careInstructions,
 }: ProductActionsProps) {
   const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
+  const [showDeliveryInfo, setShowDeliveryInfo] = useState(false);
 
   const handleWhatsApp = () => {
     const origin = typeof window !== "undefined" ? window.location.href : "";
@@ -100,11 +101,6 @@ Tienen disponibilidad y realizan instalacion en Quito? Me gustaria coordinar det
     ? `${deliveryDays} días hábiles`
     : "15 días hábiles";
 
-  const monthlyPayment = (finalPrice / 3).toLocaleString("es-EC", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-
   return (
     <div className="flex flex-col gap-4 pt-1">
       <div className="flex items-baseline gap-3 pb-1">
@@ -132,19 +128,30 @@ Tienen disponibilidad y realizan instalacion en Quito? Me gustaria coordinar det
         ) : null}
       </div>
 
-      <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 pt-1">
-        <span className="font-medium text-zinc-700 dark:text-zinc-300">
-          Cantidad limitada
-        </span>
-        <div className="flex items-center gap-1.5">
-          <span>Plazo de entrega {deliveryText}</span>
-          <span
-            className="w-4 h-4 rounded-full border border-zinc-400 text-xs flex items-center justify-center font-medium"
-            aria-hidden="true"
-          >
-            i
+      <div className="space-y-2 pt-1">
+        <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+          <span className="font-medium text-zinc-700 dark:text-zinc-300">
+            Fabricación directa bajo pedido
           </span>
+          <div className="flex items-center gap-1.5">
+            <span>Plazo de entrega {deliveryText}</span>
+            <button
+              type="button"
+              onClick={() => setShowDeliveryInfo((prev) => !prev)}
+              aria-expanded={showDeliveryInfo}
+              aria-label="Ver detalles del plazo de entrega e instalación"
+              className="w-4 h-4 rounded-full border border-zinc-400 dark:border-zinc-500 text-xs flex items-center justify-center font-medium text-zinc-600 dark:text-zinc-300 hover:border-zinc-900 dark:hover:border-white hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
+            >
+              i
+            </button>
+          </div>
         </div>
+
+        {showDeliveryInfo && (
+          <p className="text-xs text-zinc-600 dark:text-zinc-300 bg-[#FAF9F7] dark:bg-zinc-900/70 border border-zinc-200/80 dark:border-zinc-800 rounded-xl px-3.5 py-2.5 leading-relaxed">
+            Fabricamos tu mueble tras confirmar el pedido. Incluye envío e instalación gratis en Quito en compras desde $200.
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-3 pt-1">

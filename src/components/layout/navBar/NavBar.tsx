@@ -11,6 +11,7 @@ import {
   HiOutlineMenuAlt3,
   HiOutlineSun,
   HiOutlineMoon,
+  HiOutlineSearch,
 } from "react-icons/hi";
 import { useTheme } from "next-themes";
 import UserDropdown from "./UserDropdown";
@@ -49,6 +50,7 @@ const Navbar = () => {
   const [cartOpen, setCartOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
@@ -73,6 +75,7 @@ const Navbar = () => {
     setActiveMenu(null);
     setIsHoveringMenu(false);
     setIsMobileMenuOpen(false);
+    setIsMobileSearchOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -173,7 +176,7 @@ const Navbar = () => {
           showSolidNavbar
             ? "bg-white/95 dark:bg-[#0c0c0c]/95 backdrop-blur-xl shadow-xs border-b border-zinc-200/70 dark:border-white/10"
             : "bg-gradient-to-b from-black/60 via-black/20 to-transparent"
-        } ${!mounted ? "opacity-0" : "opacity-100"}`}
+        }`}
       >
         <div
           className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center gap-4 sm:gap-6 transition-all duration-300 ${
@@ -187,19 +190,38 @@ const Navbar = () => {
             suppressHydrationWarning
           >
             <div className="relative w-32 sm:w-36 md:w-40 h-9 sm:h-10 md:h-[45px] aspect-[400/113] transition-transform duration-300 group-hover:scale-102">
-              <Image
-                src={
-                  !mounted || !showSolidNavbar || theme === "dark"
-                    ? "/assets/images/logoA1.webp"
-                    : "/assets/images/logoA.webp"
-                }
-                alt="Muebles Maldonado Ecuador"
-                fill
-                unoptimized
-                className="object-contain"
-                priority
-                sizes="160px"
-              />
+              {showSolidNavbar ? (
+                <>
+                  <Image
+                    src="/assets/images/logoA.webp"
+                    alt="Muebles Maldonado Ecuador"
+                    fill
+                    unoptimized
+                    className="object-contain dark:hidden"
+                    priority
+                    sizes="160px"
+                  />
+                  <Image
+                    src="/assets/images/logoA1.webp"
+                    alt="Muebles Maldonado Ecuador"
+                    fill
+                    unoptimized
+                    className="object-contain hidden dark:block"
+                    priority
+                    sizes="160px"
+                  />
+                </>
+              ) : (
+                <Image
+                  src="/assets/images/logoA1.webp"
+                  alt="Muebles Maldonado Ecuador"
+                  fill
+                  unoptimized
+                  className="object-contain"
+                  priority
+                  sizes="160px"
+                />
+              )}
             </div>
           </Link>
 
@@ -208,6 +230,21 @@ const Navbar = () => {
           </div>
 
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsMobileSearchOpen((prev) => !prev)}
+              className={`md:hidden p-2 rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A3728] dark:focus-visible:ring-white ${
+                !showSolidNavbar
+                  ? "text-white hover:bg-white/15"
+                  : "text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/10 hover:text-zinc-950 dark:hover:text-white"
+              }`}
+              title="Buscar productos"
+              aria-label="Abrir buscador"
+              aria-expanded={isMobileSearchOpen}
+            >
+              <HiOutlineSearch className="text-xl" />
+            </button>
+
             <button
               onClick={toggleTheme}
               className={`p-2 rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A3728] dark:focus-visible:ring-white ${
@@ -285,6 +322,15 @@ const Navbar = () => {
             </button>
           </div>
         </div>
+
+        {isMobileSearchOpen && (
+          <div className="md:hidden px-4 pb-3 pt-1 bg-white/95 dark:bg-[#0c0c0c]/95 backdrop-blur-xl border-b border-zinc-200/70 dark:border-white/10">
+            <SearchBar
+              showSolidNavbar={true}
+              onSearchResolved={() => setIsMobileSearchOpen(false)}
+            />
+          </div>
+        )}
 
         {!isAdminPage && (
           <DesktopNav
