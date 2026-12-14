@@ -1,11 +1,18 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import {
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import dynamic from "next/dynamic";
 import { useCartStore } from "@/store/cart-store";
 import { useFavoritesStore } from "@/store/favorites-store";
 import { toast } from "sonner";
-import { Product } from "@prisma/client";
+import { Product, ProductImage } from "@prisma/client";
 import { ProductGallery } from "@/components/shop/product-detail/ProductGallery";
 import { ProductInfo } from "@/components/shop/product-detail/ProductInfo";
 import { ProductVariantSelector } from "@/components/shop/product-detail/ProductVariantSelector";
@@ -14,8 +21,15 @@ import { ProductActions } from "@/components/shop/product-detail/ProductActions"
 import { ProductDetailsContent } from "@/components/shop/product-detail/ProductDetailsContent";
 import { RelatedProductsSection } from "@/components/shop/product/RelatedProductSection";
 import { ProductWithRelations } from "@/types/product-service";
-import Image from "next/image";
-import { slugify } from "@/utils/slugify";
+import {
+  DbColorItem,
+  ProductVariantItem,
+  formatPriceEC,
+  getDiscountedPrice,
+} from "@/utils/product-variants";
+import { slugify } from "@/utils/slug_url";
+
+const emptySubscribe = () => () => {};
 
 const RecentlyViewed = dynamic(
   () =>
@@ -41,14 +55,16 @@ export function ProductDetailClient({
   siblingProducts = [],
   dbColors = [],
 }: {
-  product: ProductWithRelations;
+  product: ProductWithRelations & { careInstructions?: string | null };
   relatedProducts: Product[];
   siblingProducts?: SiblingProduct[];
-  dbColors?: any[];
+  dbColors?: DbColorItem[];
 }) {
-  const initialVariant = product.variants?.[0] || null;
+  const initialVariant: ProductVariantItem | null =
+    product.variants?.[0] || null;
 
-  const [selectedVariant, setSelectedVariant] = useState<any>(initialVariant);
+  const [selectedVariant, setSelectedVariant] =
+    useState<ProductVariantItem | null>(initialVariant);
   const [selectedColor, setSelectedColor] = useState<string | null>(
     initialVariant?.color || product.colors?.[0] || null,
   );
@@ -64,7 +80,11 @@ export function ProductDetailClient({
   const [drawerType, setDrawerType] = useState<"color" | "size">("color");
 
   const [quantity, setQuantity] = useState(1);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
   const [showStickyMobileBar, setShowStickyMobileBar] = useState(false);
   const actionsTriggerRef = useRef<HTMLDivElement | null>(null);
   const { addToCart, isInCart } = useCartStore();
@@ -86,32 +106,39 @@ export function ProductDetailClient({
   }, []);
 
   useEffect(() => {
-    setMounted(true);
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const colorParam = params.get("color");
-      if (colorParam) {
-        const match = product.variants?.find(
-          (v: any) => v.color && slugify(v.color) === colorParam,
-        );
-        if (match?.color) {
-          setSelectedColor(match.color);
-          setSelectedVariant(match);
-          if (match.sizeLabel) setSelectedSize(match.sizeLabel);
-          if (match.dimensionLabel) setSelectedDimension(match.dimensionLabel);
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const colorParam = params.get("color");
+    if (!colorParam) return;
 
-          const targetColor = match.color.toLowerCase().trim();
-          const imgIndex = (product.images || []).findIndex(
-            (img: any) => img.color?.toLowerCase().trim() === targetColor,
-          );
-          if (imgIndex !== -1) setSelectedImageIndex(imgIndex);
-        }
+    const match = product.variants?.find(
+      (v) => v.color && slugify(v.color) === colorParam,
+    );
+    const fallbackColor =
+      match?.color ||
+      product.colors?.find((c) => slugify(c) === colorParam) ||
+      siblingProducts.find(
+        (s) => s.colors?.[0] && slugify(s.colors[0]) === colorParam,
+      )?.colors?.[0] ||
+      null;
+
+    const timer = setTimeout(() => {
+      if (match) {
+        setSelectedVariant(match);
+        if (match.sizeLabel) setSelectedSize(match.sizeLabel);
+        if (match.dimensionLabel) setSelectedDimension(match.dimensionLabel);
       }
-    }
-  }, [product.variants]);
+      if (fallbackColor) {
+        setSelectedColor(fallbackColor);
+        setSelectedImageIndex(0);
+      }
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [product.variants, product.colors, siblingProducts]);
 
   const galleryImages = useMemo(() => {
-    const list = [...(product.images || [])];
+    const list: ProductImage[] = [...(product.images || [])];
     siblingProducts.forEach((sibling) => {
       sibling.images?.forEach((img) => {
         const exists = list.some((item) => item.url === img.url);
@@ -132,7 +159,7 @@ export function ProductDetailClient({
             productId: sibling.id,
             variantId: null,
             createdAt: new Date(),
-          } as any);
+          });
         }
       });
     });
@@ -142,11 +169,18 @@ export function ProductDetailClient({
   const filteredImages = useMemo(() => {
     if (!selectedColor) return galleryImages;
     const targetColor = selectedColor.toLowerCase().trim();
+    const matchingVariantIds = new Set(
+      (product.variants || [])
+        .filter((v) => v.color?.toLowerCase().trim() === targetColor)
+        .map((v) => v.id),
+    );
     const filtered = galleryImages.filter(
-      (img) => img.color?.toLowerCase().trim() === targetColor,
+      (img) =>
+        (img.variantId && matchingVariantIds.has(img.variantId)) ||
+        img.color?.toLowerCase().trim() === targetColor,
     );
     return filtered.length > 0 ? filtered : galleryImages;
-  }, [galleryImages, selectedColor]);
+  }, [galleryImages, selectedColor, product.variants]);
 
   const findImageIndexForColor = useCallback(
     (colorName: string): number => {
@@ -154,12 +188,12 @@ export function ProductDetailClient({
       const normalizedColor = colorName.toLowerCase().trim();
 
       const exactIndex = galleryImages.findIndex(
-        (img: any) => img.color?.toLowerCase().trim() === normalizedColor,
+        (img) => img.color?.toLowerCase().trim() === normalizedColor,
       );
       if (exactIndex !== -1) return exactIndex;
 
       const slugColor = normalizedColor.replace(/\s+/g, "-");
-      const urlIndex = galleryImages.findIndex((img: any) =>
+      const urlIndex = galleryImages.findIndex((img) =>
         img.url.toLowerCase().includes(slugColor),
       );
       if (urlIndex !== -1) return urlIndex;
@@ -174,13 +208,13 @@ export function ProductDetailClient({
       targetColor: string | null,
       targetSize: string | null,
       targetDimension: string | null,
-    ) => {
+    ): ProductVariantItem | null => {
       if (!product.variants?.length) return null;
 
       const candidates = product.variants;
 
       let match = candidates.find(
-        (v: any) =>
+        (v) =>
           (targetColor
             ? v.color?.toLowerCase().trim() === targetColor.toLowerCase().trim()
             : true) &&
@@ -190,7 +224,7 @@ export function ProductDetailClient({
 
       if (!match && targetColor && targetSize) {
         match = candidates.find(
-          (v: any) =>
+          (v) =>
             v.color?.toLowerCase().trim() ===
               targetColor.toLowerCase().trim() && v.sizeLabel === targetSize,
         );
@@ -198,7 +232,7 @@ export function ProductDetailClient({
 
       if (!match && targetColor && targetDimension) {
         match = candidates.find(
-          (v: any) =>
+          (v) =>
             v.color?.toLowerCase().trim() ===
               targetColor.toLowerCase().trim() &&
             v.dimensionLabel === targetDimension,
@@ -207,13 +241,13 @@ export function ProductDetailClient({
 
       if (!match && targetColor) {
         match = candidates.find(
-          (v: any) =>
+          (v) =>
             v.color?.toLowerCase().trim() === targetColor.toLowerCase().trim(),
         );
       }
 
       if (!match && targetSize) {
-        match = candidates.find((v: any) => v.sizeLabel === targetSize);
+        match = candidates.find((v) => v.sizeLabel === targetSize);
       }
 
       return match || candidates[0];
@@ -305,7 +339,7 @@ export function ProductDetailClient({
   };
 
   const basePrice = selectedVariant?.price ?? product.price;
-  const finalPrice = basePrice - (basePrice * (product.discount || 0)) / 100;
+  const finalPrice = getDiscountedPrice(basePrice, product.discount);
   const isFav = mounted ? isFavorite(product.id) : false;
   const inCart = mounted ? isInCart(product.id, selectedVariant?.id || product.variants?.[0]?.id) : false;
 
@@ -364,6 +398,7 @@ export function ProductDetailClient({
           <ProductVariantSelector
             variants={product.variants || []}
             selectedVariant={selectedVariant}
+            productImages={galleryImages}
             siblingProducts={siblingProducts}
             selectedColor={selectedColor}
             selectedSize={selectedSize}
@@ -395,9 +430,9 @@ export function ProductDetailClient({
               finalPrice={finalPrice}
               discount={product.discount}
               deliveryDays={product.deliveryDays}
-              dimensions={selectedVariant?.dimensions}
+              dimensions={selectedVariant?.dimensions ?? undefined}
               materials={product.materials as string[]}
-              careInstructions={(product as any).careInstructions}
+              careInstructions={product.careInstructions ?? undefined}
             />
           </div>
         </div>
@@ -442,11 +477,7 @@ export function ProductDetailClient({
               {selectedVariant?.name || product.name}
             </p>
             <p className="text-lg font-semibold text-zinc-900 dark:text-white leading-tight">
-              $
-              {finalPrice.toLocaleString("es-EC", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
+              ${formatPriceEC(finalPrice)}
             </p>
           </div>
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ProductService } from "@/features/products/product.service";
+import { getErrorMessage, requireAdminSession } from "@/lib/auth-guard";
 
 export async function GET(req: NextRequest) {
   try {
@@ -26,12 +27,18 @@ export async function GET(req: NextRequest) {
 
     const products = await ProductService.getAll(filters);
     return NextResponse.json(products, { status: 200 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { error: getErrorMessage(error) },
+      { status: 500 },
+    );
   }
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await requireAdminSession();
+  if ("error" in auth) return auth.error;
+
   try {
     const body = await req.json();
     if (!body.name || !body.sku || !body.price) {
@@ -42,15 +49,21 @@ export async function POST(req: NextRequest) {
     }
 
     const newProduct = await ProductService.create(body);
-
     return NextResponse.json(newProduct, { status: 201 });
-  } catch (error: any) {
-    if (error.code === "P2002") {
+  } catch (error: unknown) {
+    const code =
+      typeof error === "object" && error !== null && "code" in error
+        ? (error as { code?: string }).code
+        : undefined;
+    if (code === "P2002") {
       return NextResponse.json(
         { error: "El SKU ya existe en la base de datos" },
         { status: 400 },
       );
     }
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json(
+      { error: getErrorMessage(error) },
+      { status: 500 },
+    );
   }
 }

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { m, LazyMotion, domAnimation, type Variants } from "framer-motion";
 import { Sparkles, ShieldCheck } from "@/utils/icons/actions";
 import { Truck, UserGroup } from "@/utils/icons/shop";
-import { CheckCircle2, MapPin, MessageSquare } from "lucide-react";
 
 const services = [
   {
@@ -92,7 +91,7 @@ const ValueProps = () => {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="flex md:grid overflow-x-auto md:overflow-visible pb-6 md:pb-0 hide-scrollbar snap-x snap-mandatory md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8"
+            className="flex md:grid overflow-x-auto md:overflow-visible pb-4 md:pb-0 hide-scrollbar snap-x snap-mandatory md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6"
           >
             {services.map((service, idx) => (
               <div
@@ -103,62 +102,6 @@ const ValueProps = () => {
               </div>
             ))}
           </m.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-          <div className="p-5 rounded-2xl bg-[#FAF9F7] dark:bg-zinc-900/50 border border-zinc-200/80 dark:border-zinc-800 flex items-start gap-4 transition-all duration-300 hover:border-[#4A3728]/40 dark:hover:border-[#A6866A]/40 group">
-            <div className="w-11 h-11 rounded-xl bg-[#4A3728]/10 dark:bg-[#A6866A]/10 text-[#4A3728] dark:text-[#A6866A] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <CheckCircle2 className="w-5 h-5" />
-            </div>
-            <div className="space-y-1 min-w-0">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#634E3A] dark:text-[#D4B896] block">
-                Experiencia Comprobada
-              </span>
-              <h3 className="text-sm font-semibold text-zinc-900 dark:text-white leading-snug">
-                Proyectos Realizados
-              </h3>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                Cocinas, clósets, dormitorios y oficinas a medida en Quito con
-                acabados de alta resistencia.
-              </p>
-            </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-[#FAF9F7] dark:bg-zinc-900/50 border border-zinc-200/80 dark:border-zinc-800 flex items-start gap-4 transition-all duration-300 hover:border-[#4A3728]/40 dark:hover:border-[#A6866A]/40 group">
-            <div className="w-11 h-11 rounded-xl bg-[#4A3728]/10 dark:bg-[#A6866A]/10 text-[#4A3728] dark:text-[#A6866A] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <MapPin className="w-5 h-5" />
-            </div>
-            <div className="space-y-1 min-w-0">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#634E3A] dark:text-[#D4B896] block">
-                Atención Personalizada
-              </span>
-              <h3 className="text-sm font-semibold text-zinc-900 dark:text-white leading-snug">
-                Fábrica en el Norte de Quito
-              </h3>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                Atención en el sector Condado Alto, con visitas a fábrica
-                únicamente bajo cita previa.
-              </p>
-            </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-[#FAF9F7] dark:bg-zinc-900/50 border border-zinc-200/80 dark:border-zinc-800 flex items-start gap-4 transition-all duration-300 hover:border-[#4A3728]/40 dark:hover:border-[#A6866A]/40 group">
-            <div className="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <MessageSquare className="w-5 h-5" />
-            </div>
-            <div className="space-y-1 min-w-0">
-              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block">
-                Asesoría Técnica Directa
-              </span>
-              <h3 className="text-sm font-semibold text-zinc-900 dark:text-white leading-snug">
-                WhatsApp: 095 950 4842
-              </h3>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                Orientación técnica personalizada y proformas sin intermediarios
-                para tu proyecto de mobiliario.
-              </p>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   </LazyMotion>

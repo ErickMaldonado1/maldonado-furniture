@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ProductService } from "@/features/products/product.service";
+import { getErrorMessage, requireAdminSession } from "@/lib/auth-guard";
 
 export async function GET(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ productId: string }> },
 ) {
   try {
@@ -21,8 +22,11 @@ export async function GET(
     }
 
     return NextResponse.json(product, { status: 200 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { error: getErrorMessage(error) },
+      { status: 500 },
+    );
   }
 }
 
@@ -30,27 +34,38 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ productId: string }> },
 ) {
+  const auth = await requireAdminSession();
+  if ("error" in auth) return auth.error;
+
   try {
     const { productId } = await params;
     const body = await req.json();
 
     const updatedProduct = await ProductService.updateProduct(productId, body);
-
     return NextResponse.json(updatedProduct, { status: 200 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { error: getErrorMessage(error) },
+      { status: 500 },
+    );
   }
 }
 
 export async function DELETE(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ productId: string }> },
 ) {
+  const auth = await requireAdminSession();
+  if ("error" in auth) return auth.error;
+
   try {
     const { productId } = await params;
     await ProductService.deactivateProduct(productId);
     return NextResponse.json({ message: "Producto desactivado correctamente" });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { error: getErrorMessage(error) },
+      { status: 500 },
+    );
   }
 }

@@ -1,13 +1,21 @@
 "use client";
 
 import { useMemo } from "react";
+import Image from "next/image";
 import { SiblingProduct } from "@/app/(shop)/[category]/[subcategory]/[slug]/ProductDetailClient";
-import { COLOR_MAP } from "@/utils/filter-textures";
+import {
+  DbColorItem,
+  ProductVariantItem,
+  normalizeColorKey,
+  resolveColorHex,
+  resolveColorTexture,
+} from "@/utils/product-variants";
 import { FiChevronRight } from "react-icons/fi";
 
 interface ProductVariantSelectorProps {
-  variants: any[];
-  selectedVariant: any;
+  variants: ProductVariantItem[];
+  selectedVariant: ProductVariantItem | null;
+  productImages?: Array<{ url: string; color?: string | null; variantId?: string | null }>;
   siblingProducts?: SiblingProduct[];
   selectedColor: string | null;
   selectedSize: string | null;
@@ -15,12 +23,13 @@ interface ProductVariantSelectorProps {
   onOpenDrawer: (type: "color" | "size") => void;
   onSelectColor?: (color: string) => void;
   onSelectSize?: (size: string) => void;
-  dbColors?: any[];
+  dbColors?: DbColorItem[];
 }
 
 export function ProductVariantSelector({
   variants = [],
   selectedVariant,
+  productImages = [],
   siblingProducts = [],
   selectedColor,
   selectedSize,
@@ -59,14 +68,26 @@ export function ProductVariantSelector({
   const activeSize =
     selectedSize ?? selectedVariant?.sizeLabel ?? "Seleccione un tamaño";
 
-  const resolveHex = (colorName: string) => {
-    const lower = colorName.toLowerCase().trim();
-    const dbMatch = dbColors.find(
-      (c) => c.name?.toLowerCase().trim() === lower,
+  const resolveThumbImage = (colorName: string): string | null => {
+    const key = normalizeColorKey(colorName);
+    const matchingVariantIds = new Set(
+      variants
+        .filter((v) => normalizeColorKey(v.color) === key)
+        .map((v) => v.id),
     );
-    if (dbMatch?.hexCode) return dbMatch.hexCode;
-    const mapKey = Object.keys(COLOR_MAP).find((k) => k.toLowerCase() === lower);
-    return mapKey ? COLOR_MAP[mapKey] : "#C8B8A6";
+    const matchingImg = productImages.find(
+      (img) =>
+        (img.variantId && matchingVariantIds.has(img.variantId)) ||
+        normalizeColorKey(img.color) === key,
+    );
+    if (matchingImg?.url) return matchingImg.url;
+
+    const siblingImg = siblingProducts.find(
+      (s) => normalizeColorKey(s.colors?.[0]) === key,
+    )?.images?.[0]?.url;
+    if (siblingImg) return siblingImg;
+
+    return resolveColorTexture(colorName, dbColors);
   };
 
   return (
@@ -97,6 +118,7 @@ export function ProductVariantSelector({
             {colorOptions.slice(0, 8).map((color) => {
               const isSelected =
                 activeColor.toLowerCase().trim() === color.toLowerCase().trim();
+              const thumbSrc = resolveThumbImage(color);
               return (
                 <button
                   key={color}
@@ -112,9 +134,19 @@ export function ProductVariantSelector({
                   }`}
                 >
                   <span
-                    className="w-3.5 h-3.5 rounded-full ring-1 ring-black/15 dark:ring-white/20 shrink-0"
-                    style={{ backgroundColor: resolveHex(color) }}
-                  />
+                    className="relative w-4 h-4 rounded-full ring-1 ring-black/15 dark:ring-white/20 shrink-0 overflow-hidden"
+                    style={{ backgroundColor: resolveColorHex(color, dbColors) }}
+                  >
+                    {thumbSrc && (
+                      <Image
+                        src={thumbSrc}
+                        alt=""
+                        fill
+                        sizes="20px"
+                        className="object-cover"
+                      />
+                    )}
+                  </span>
                   <span className="capitalize">{color}</span>
                 </button>
               );

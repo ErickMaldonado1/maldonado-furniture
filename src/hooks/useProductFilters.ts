@@ -48,7 +48,7 @@ export function useProductFilters(
       colors: (() => {
         const prodColors = Array.isArray(p.colors) ? p.colors : [];
         const varColors = Array.isArray(p.variants)
-          ? p.variants.map((v: any) => v.color).filter(Boolean)
+          ? p.variants.map((v) => v.color).filter((c): c is string => Boolean(c))
           : [];
         const allColors = [...prodColors, ...varColors];
         return Array.from(new Set(allColors))
@@ -93,7 +93,7 @@ export function useProductFilters(
       materials: getUniqueOptions("materials"),
       maxPrice: defaultMaxPrice,
     };
-  }, [processedProducts]);
+  }, [processedProducts, defaultMaxPrice]);
 
   const toggleFilter = (
     key: keyof Omit<FilterState, "priceRange">,

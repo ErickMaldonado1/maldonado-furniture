@@ -37,18 +37,21 @@ const previewProjects = [
     image:
       "https://res.cloudinary.com/dwvruzkll/image/upload/v1769899947/closet-4_i77msn.webp",
     tag: "Dormitorio",
+    furnitureValue: "Clóset o Walking Clóset",
   },
   {
     title: "Cocina High Gloss y Melamina",
     image:
       "https://res.cloudinary.com/dwvruzkll/image/upload/v1769899061/cocina-13_o7lfle.webp",
     tag: "Cocina",
+    furnitureValue: "Cocina Integral o Modular",
   },
   {
     title: "Estación de Trabajo y Librero",
     image:
       "https://res.cloudinary.com/dwvruzkll/image/upload/v1788456283/desk1_ka40la.webp",
     tag: "Oficina",
+    furnitureValue: "Escritorio o Mueble de Oficina",
   },
 ];
 
@@ -62,11 +65,13 @@ const NAME_REGEX = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s'.-]{3,60}$/;
 const SECTOR_REGEX = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s,.-]{3,60}$/;
 
 export default function CustomFurnitureSection() {
-  const [furnitureType, setFurnitureType] = useState("Clóset a Medida");
+  const [furnitureType, setFurnitureType] = useState("Clóset o Walking Clóset");
   const [width, setWidth] = useState("");
   const [height, setHeight] = useState("");
   const [depth, setDepth] = useState("");
-  const [finish, setFinish] = useState("Melamina Maderada");
+  const [finish, setFinish] = useState(
+    "Melamina Maderada (Roble, Carvalo, Cava)",
+  );
   const [budget, setBudget] = useState("");
   const [name, setName] = useState("");
   const [sector, setSector] = useState("El Condado, Quito");
@@ -524,17 +529,24 @@ export default function CustomFurnitureSection() {
             </div>
 
             <div className="space-y-4">
-              {previewProjects.map((p, i) => (
-                <div
-                  key={i}
-                  className="flex items-center gap-3 p-2.5 rounded-xl border border-zinc-200/70 dark:border-zinc-800 bg-[#FAF9F7] dark:bg-zinc-900/40"
+              {previewProjects.map((p) => (
+                <button
+                  key={p.title}
+                  type="button"
+                  onClick={() => {
+                    setFurnitureType(p.furnitureValue);
+                    document
+                      .getElementById("tipo-mueble")
+                      ?.focus({ preventScroll: false });
+                  }}
+                  className="w-full text-left flex items-center gap-3 p-2.5 rounded-xl border border-zinc-200/70 dark:border-zinc-800 bg-[#FAF9F7] dark:bg-zinc-900/40 hover:border-[#4A3728]/50 dark:hover:border-[#D4B896]/50 transition-all group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A3728]"
                 >
                   <div className="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-zinc-200 dark:bg-zinc-800">
                     <Image
                       src={p.image}
                       alt={p.title}
                       fill
-                      className="object-cover"
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
                       sizes="80px"
                     />
                   </div>
@@ -545,8 +557,11 @@ export default function CustomFurnitureSection() {
                     <h4 className="text-sm font-medium text-zinc-900 dark:text-white truncate">
                       {p.title}
                     </h4>
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400 group-hover:text-[#4A3728] dark:group-hover:text-[#D4B896] transition-colors">
+                      Usar como base en el cotizador →
+                    </span>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
 

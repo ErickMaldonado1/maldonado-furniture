@@ -1,13 +1,22 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { SafeImage as Image } from "@/components/ui/SafeImage";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
+const emptySubscribe = () => () => {};
+
+interface GalleryImageItem {
+  id?: string;
+  url: string;
+  color?: string | null;
+  variantId?: string | null;
+}
+
 interface ProductGalleryProps {
   productName: string;
-  images: any[];
+  images: GalleryImageItem[];
   selectedImage: number;
   onImageSelect: (index: number) => void;
   isFav: boolean;
@@ -21,24 +30,40 @@ export function ProductGallery({
   onImageSelect,
 }: ProductGalleryProps) {
   const [isZoomed, setIsZoomed] = useState(false);
+  const [zoomImagesRef, setZoomImagesRef] = useState<GalleryImageItem[] | null>(
+    null,
+  );
   const [zoomIndex, setZoomIndex] = useState(selectedImage);
   const [mobileSlide, setMobileSlide] = useState(0);
-  const [watermarkedSrc, setWatermarkedSrc] = useState<string>("");
-  const [watermarkFailed, setWatermarkFailed] = useState(false);
+  const [watermarkResult, setWatermarkResult] = useState<{
+    src: string;
+    watermarked: string;
+    failed: boolean;
+  } | null>(null);
   const objectUrlRef = useRef<string>("");
+  const mobileTrackRef = useRef<HTMLDivElement | null>(null);
+  const isMounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+
+  const primaryImage = images[selectedImage]?.url || images[0]?.url || "";
+  const isZoomOpen = isZoomed && zoomImagesRef === images;
+  const activeZoomUrl = images[zoomIndex]?.url || primaryImage;
+  const watermarkedSrc =
+    watermarkResult?.src === activeZoomUrl ? watermarkResult.watermarked : "";
+  const watermarkFailed =
+    watermarkResult?.src === activeZoomUrl ? watermarkResult.failed : false;
 
   useEffect(() => {
-    setZoomIndex(selectedImage);
-  }, [selectedImage]);
-
-  useEffect(() => {
-    if (isZoomed) {
-      setIsZoomed(false);
+    if (mobileTrackRef.current) {
+      mobileTrackRef.current.scrollLeft = 0;
     }
   }, [images]);
 
   useEffect(() => {
-    if (isZoomed) {
+    if (isZoomOpen) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "";
@@ -46,16 +71,13 @@ export function ProductGallery({
     return () => {
       document.body.style.overflow = "";
     };
-  }, [isZoomed]);
+  }, [isZoomOpen]);
 
   useEffect(() => {
-    if (!isZoomed) return;
+    if (!isZoomOpen || !activeZoomUrl) return;
 
-    const imgSrc = images[zoomIndex]?.url || primaryImage;
+    const imgSrc = activeZoomUrl;
     const logoSrc = "/assets/images/logoA.webp";
-
-    setWatermarkedSrc("");
-    setWatermarkFailed(false);
 
     let cancelled = false;
 
@@ -74,7 +96,7 @@ export function ProductGallery({
           canvas.height = productImg.naturalHeight;
           const ctx = canvas.getContext("2d");
           if (!ctx) {
-            setWatermarkFailed(true);
+            setWatermarkResult({ src: imgSrc, watermarked: "", failed: true });
             return;
           }
 
@@ -101,24 +123,32 @@ export function ProductGallery({
                 URL.revokeObjectURL(objectUrlRef.current);
               const url = URL.createObjectURL(blob);
               objectUrlRef.current = url;
-              setWatermarkedSrc(url);
+              setWatermarkResult({
+                src: imgSrc,
+                watermarked: url,
+                failed: false,
+              });
             },
             "image/jpeg",
             0.92,
           );
         } catch {
-          setWatermarkFailed(true);
+          setWatermarkResult({ src: imgSrc, watermarked: "", failed: true });
         }
       };
 
       logoImg.onerror = () => {
-        if (!cancelled) setWatermarkFailed(true);
+        if (!cancelled) {
+          setWatermarkResult({ src: imgSrc, watermarked: "", failed: true });
+        }
       };
       logoImg.src = logoSrc;
     };
 
     productImg.onerror = () => {
-      if (!cancelled) setWatermarkFailed(true);
+      if (!cancelled) {
+        setWatermarkResult({ src: imgSrc, watermarked: "", failed: true });
+      }
     };
 
     productImg.src = imgSrc;
@@ -126,7 +156,8 @@ export function ProductGallery({
     return () => {
       cancelled = true;
     };
-  }, [isZoomed, zoomIndex]);
+  }, [isZoomOpen, activeZoomUrl]);
+
   useEffect(() => {
     return () => {
       if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
@@ -136,10 +167,12 @@ export function ProductGallery({
   const handleOpenZoom = (index: number) => {
     onImageSelect(index);
     setZoomIndex(index);
+    setZoomImagesRef(images);
     setIsZoomed(true);
   };
 
-  const primaryImage = images[selectedImage]?.url || images[0]?.url || "";
+  const safeMobileSlide =
+    images.length > 0 ? Math.min(mobileSlide, images.length - 1) : 0;
   const mainHero = images[selectedImage] || images[0];
   const pair1 = images.slice(1, 3);
   const fullWidth2 = images[3];
@@ -151,6 +184,7 @@ export function ProductGallery({
       {images.length > 0 && (
         <div className="lg:hidden relative w-full">
           <div
+            ref={mobileTrackRef}
             onScroll={(e) => {
               const el = e.currentTarget;
               if (el.clientWidth > 0) {
@@ -185,7 +219,7 @@ export function ProductGallery({
                   <span
                     key={idx}
                     className={`h-1.5 rounded-full transition-all duration-300 ${
-                      mobileSlide === idx
+                      safeMobileSlide === idx
                         ? "w-5 bg-[#4A3728] dark:bg-[#D4B896]"
                         : "w-1.5 bg-zinc-300 dark:bg-zinc-700"
                     }`}
@@ -193,7 +227,7 @@ export function ProductGallery({
                 ))}
               </div>
               <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                {mobileSlide + 1} / {images.length}
+                {safeMobileSlide + 1} / {images.length}
               </span>
             </div>
           )}
@@ -206,13 +240,12 @@ export function ProductGallery({
             onClick={() => handleOpenZoom(selectedImage)}
             className="relative aspect-[4/3] md:aspect-[16/11] w-full rounded-2xl overflow-hidden bg-zinc-50 dark:bg-zinc-900/40 border border-zinc-100 dark:border-zinc-800 cursor-zoom-in group shadow-sm transition-all hover:border-zinc-300 dark:hover:border-zinc-700"
           >
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false}>
               <motion.div
                 key={mainHero.url}
-                initial={{ opacity: 0 }}
+                initial={{ opacity: 0.35 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.3 }}
+                transition={{ duration: 0.15 }}
                 className="w-full h-full relative"
               >
                 <Image
@@ -308,10 +341,10 @@ export function ProductGallery({
         )}
       </div>
 
-      {typeof window !== "undefined" &&
+      {isMounted &&
         createPortal(
           <AnimatePresence>
-            {isZoomed && (
+            {isZoomOpen && (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -345,9 +378,11 @@ export function ProductGallery({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="relative inline-flex items-center justify-center max-w-full max-h-[85vh]">
+                    {/* Blob URL generated dynamically on canvas for watermarked zoom */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={
-                        watermarkedSrc || images[zoomIndex]?.url || primaryImage
+                        watermarkedSrc || activeZoomUrl
                       }
                       alt={productName}
                       className="block max-w-full object-contain"

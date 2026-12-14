@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ProductService } from "@/features/products/product.service";
+import { getErrorMessage, requireAdminSession } from "@/lib/auth-guard";
 
 export async function POST(req: NextRequest) {
+  const auth = await requireAdminSession();
+  if ("error" in auth) return auth.error;
+
   try {
     const { file, folder, variantId } = await req.json();
 
@@ -21,10 +25,10 @@ export async function POST(req: NextRequest) {
       publicId: cloudinaryData.publicId,
       variantId: variantId || null,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error en API de imágenes:", error);
     return NextResponse.json(
-      { error: "Error al procesar la imagen: " + error.message },
+      { error: "Error al procesar la imagen: " + getErrorMessage(error) },
       { status: 500 },
     );
   }

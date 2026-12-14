@@ -12,36 +12,22 @@ import {
 import { Whatsapp } from "@/utils/icons/social";
 import { AnimatePresence, m, LazyMotion, domAnimation } from "framer-motion";
 
-const getOptimizedHeroImage = (url: string) => {
-  if (!url || !url.includes("cloudinary.com")) return url;
-
-  return url.replace(
-    "/upload/",
-    "/upload/f_auto,q_auto:good,c_fill,g_auto,ar_16:9,w_1920/"
-  );
-};
-
-const getOptimizedThumbImage = (url: string) => {
-  if (!url || !url.includes("cloudinary.com")) return url;
-
-  return url.replace(
-    "/upload/",
-    "/upload/f_auto,q_auto:good,c_fill,g_auto,ar_1:1,w_120/"
-  );
-};
-
 const HeroSlider = () => {
   const [current, setCurrent] = useState(0);
+  const [hasInteracted, setHasInteracted] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
 
   const nextSlideIndex = (current + 1) % slides.length;
 
   const nextSlide = useCallback(() => {
+    setHasInteracted(true);
     setCurrent((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
   }, []);
 
   const prevSlide = useCallback(() => {
+    setHasInteracted(true);
     setCurrent((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
   }, []);
 
@@ -53,6 +39,20 @@ const HeroSlider = () => {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const active = document.activeElement as HTMLElement | null;
+      if (
+        active &&
+        (active.tagName === "INPUT" ||
+          active.tagName === "TEXTAREA" ||
+          active.tagName === "SELECT" ||
+          active.isContentEditable ||
+          (sectionRef.current &&
+            !sectionRef.current.contains(active) &&
+            active !== document.body))
+      ) {
+        return;
+      }
       if (e.key === "ArrowLeft") prevSlide();
       if (e.key === "ArrowRight") nextSlide();
     };
@@ -90,107 +90,86 @@ const HeroSlider = () => {
   return (
     <LazyMotion features={domAnimation}>
       <section
+        ref={sectionRef}
         aria-label="Galería principal de colecciones"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative h-[82vh] md:h-[88vh] min-h-[580px] max-h-[920px] w-full overflow-hidden bg-black dark:bg-[#0a0a0a] transition-colors duration-700 select-none"
+        className="relative h-[78vh] md:h-[85vh] min-h-[540px] max-h-[860px] w-full overflow-hidden bg-black dark:bg-[#0a0a0a] transition-colors duration-700 select-none"
       >
         <AnimatePresence initial={false}>
           <m.div
             key={current}
-            initial={{ opacity: 0, scale: 1.04 }}
+            initial={hasInteracted ? { opacity: 0, scale: 1.03 } : false}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.02 }}
-            transition={{ duration: 0.9, ease: [0.25, 0.1, 0.25, 1] }}
-            className="absolute inset-0"
+            exit={{ opacity: 0, scale: 1.01 }}
+            transition={{ duration: 0.7, ease: [0.25, 0.1, 0.25, 1] }}
+            className="absolute inset-0 pointer-events-none"
           >
-            <div className="absolute inset-0">
-              <Image
-                src={getOptimizedHeroImage(slides[current].image)}
-                alt={slides[current].title}
-                fill
-                className="object-cover"
-                priority={current === 0}
-                loading="eager"
-                fetchPriority={current === 0 ? "high" : "auto"}
-                decoding="async"
-                sizes="(max-width: 768px) 100vw, (max-width: 1400px) 100vw, 1600px"
-              />
-
-              <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
-            </div>
-
-            <div className="relative h-full w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-start text-white pt-20 sm:pt-24 md:pt-28 pb-20">
-              <div className="max-w-2xl overflow-hidden">
-                <m.div
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-                >
-                  <span className="inline-flex items-center gap-2 mb-4 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#D4B896] bg-black/45 border border-[#D4B896]/30 backdrop-blur-md rounded-full shadow-xs">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#D4B896]" />
-                    {slides[current].tag}
-                  </span>
-                </m.div>
-              </div>
-
-              <div className="max-w-3xl overflow-hidden">
-                <m.h1
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.3, ease: "easeOut" }}
-                  className="text-3xl sm:text-4xl md:text-5xl lg:text-5xl xl:text-6xl font-light tracking-tight leading-tight uppercase text-white mb-4 sm:mb-5 drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]"
-                >
-                  {slides[current].title}
-                </m.h1>
-              </div>
-
-              <div className="max-w-xl overflow-hidden">
-                <m.p
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.4, ease: "easeOut" }}
-                  className="text-sm sm:text-base md:text-lg font-normal leading-relaxed text-zinc-200/95 mb-7 sm:mb-9 drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]"
-                >
-                  {slides[current].description}
-                </m.p>
-              </div>
-
-              <m.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.5, ease: "easeOut" }}
-                className="flex flex-wrap items-center gap-3 sm:gap-4"
-              >
-                <Link
-                  href={slides[current].link}
-                  aria-label={`Explorar colección de ${slides[current].title}`}
-                  className="inline-flex items-center gap-3 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider text-zinc-950 bg-white border border-white hover:bg-[#D4B896] hover:border-[#D4B896] transition-all duration-300 shadow-lg group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white active:scale-95 cursor-pointer"
-                >
-                  <span>Ver colección</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" />
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={() => handleWhatsAppQuote(slides[current])}
-                  title={`Cotizar ${slides[current].title} por WhatsApp`}
-                  aria-label={`Cotizar ${slides[current].title} por WhatsApp`}
-                  className="inline-flex items-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider text-white bg-white/10 hover:bg-white/20 border border-white/25 hover:border-white/50 backdrop-blur-md transition-all duration-300 shadow-md group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white active:scale-95"
-                >
-                  <Whatsapp
-                    className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform"
-                    aria-hidden="true"
-                  />
-                  <span>Cotizar a Medida</span>
-                </button>
-              </m.div>
-            </div>
+            <Image
+              src={slides[current].image}
+              alt={slides[current].title}
+              fill
+              className="object-cover"
+              priority={current === 0}
+              loading="eager"
+              fetchPriority={current === 0 ? "high" : "auto"}
+              decoding="async"
+              sizes="100vw"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
           </m.div>
         </AnimatePresence>
+
+        <div className="relative z-10 h-full w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-start text-white pt-20 sm:pt-24 md:pt-28 pb-24">
+          <m.div
+            key={`copy-${current}`}
+            initial={hasInteracted ? { opacity: 0, y: 14 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
+            className="max-w-2xl"
+          >
+            <span className="inline-flex items-center gap-2 mb-4 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#D4B896] bg-black/45 border border-[#D4B896]/30 backdrop-blur-md rounded-full shadow-xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#D4B896]" />
+              {slides[current].tag}
+            </span>
+
+            <h1 className="text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-light tracking-tight leading-tight uppercase text-white mb-4 sm:mb-5 drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
+              {slides[current].title}
+            </h1>
+
+            <p className="text-sm sm:text-base md:text-lg font-normal leading-relaxed text-zinc-200/95 mb-7 sm:mb-9 max-w-xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
+              {slides[current].description}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+              <Link
+                href={slides[current].link}
+                aria-label={`Explorar colección de ${slides[current].title}`}
+                className="inline-flex items-center gap-3 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider text-zinc-950 bg-white border border-white hover:bg-[#D4B896] hover:border-[#D4B896] transition-all duration-300 shadow-lg group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white active:scale-95 cursor-pointer"
+              >
+                <span>Ver colección</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" />
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => handleWhatsAppQuote(slides[current])}
+                title={`Cotizar ${slides[current].title} por WhatsApp`}
+                aria-label={`Cotizar ${slides[current].title} por WhatsApp`}
+                className="inline-flex items-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider text-white bg-white/10 hover:bg-white/20 border border-white/25 hover:border-white/50 backdrop-blur-md transition-all duration-300 shadow-md group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white active:scale-95"
+              >
+                <Whatsapp
+                  className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform"
+                  aria-hidden="true"
+                />
+                <span>Cotizar a Medida</span>
+              </button>
+            </div>
+          </m.div>
+        </div>
 
         <div className="absolute inset-x-0 bottom-6 md:bottom-10 z-20 pointer-events-none">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-end pointer-events-auto">
@@ -203,10 +182,10 @@ const HeroSlider = () => {
               >
                 <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden shrink-0 border border-white/20 shadow-xs">
                   <Image
-                    src={getOptimizedThumbImage(slides[nextSlideIndex].image)}
+                    src={slides[nextSlideIndex].image}
                     alt={slides[nextSlideIndex].title}
                     fill
-                    sizes="44px"
+                    sizes="48px"
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-115"
                   />
                   <div className="absolute inset-0 bg-black/25 group-hover:bg-transparent transition-colors" />
@@ -216,7 +195,7 @@ const HeroSlider = () => {
                   <span className="text-xs font-semibold uppercase tracking-wider text-[#D4B896] block leading-tight">
                     Siguiente:
                   </span>
-                  <span className="text-xs font-semibold text-white tracking-wide block truncate max-w-[120px] sm:max-w-[170px] leading-tight group-hover:text-white transition-colors">
+                  <span className="text-xs font-semibold text-white tracking-wide block truncate max-w-[120px] sm:max-w-[170px] leading-tight">
                     {slides[nextSlideIndex].title}
                   </span>
                 </div>

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import Image, { ImageProps } from "next/image";
-import cloudinaryLoader from "@/utils/cloudinaryLoader";
 
 interface SafeImageProps extends ImageProps {
   fallbackSrc?: string;
@@ -16,7 +15,6 @@ export function SafeImage({ src, fallbackSrc, alt, ...props }: SafeImageProps) {
   return (
     <Image
       {...props}
-      loader={cloudinaryLoader}
       src={activeSrc}
       alt={alt || "Image"}
       onError={() => setError(true)}

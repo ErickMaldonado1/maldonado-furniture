@@ -1,7 +1,37 @@
+import type { Dispatch, SetStateAction } from "react";
 import { Trash } from "@/utils/icons/actions";
 import { FiCheck } from "react-icons/fi";
 import { FilterSection } from "./FilterSection";
 import { ColorFilter } from "./ColorFilter";
+
+interface FilterOptions {
+  categories: string[];
+  subcategories: string[];
+  colors: string[];
+  styles: string[];
+  materials: string[];
+  maxPrice: number;
+}
+
+interface FilterState {
+  categories: string[];
+  subcategories: string[];
+  colors: string[];
+  styles: string[];
+  materials: string[];
+  priceRange: [number, number];
+}
+
+interface FilterGroupProps {
+  options: FilterOptions;
+  filters: FilterState;
+  toggleFilter: (
+    key: keyof Omit<FilterState, "priceRange">,
+    value: string,
+  ) => void;
+  setFilters: Dispatch<SetStateAction<FilterState>>;
+  clearFilters: () => void;
+}
 
 export const FilterGroup = ({
   options,
@@ -9,7 +39,7 @@ export const FilterGroup = ({
   toggleFilter,
   setFilters,
   clearFilters,
-}: any) => {
+}: FilterGroupProps) => {
   const OptionCard = ({
     label,
     isActive,
@@ -127,9 +157,9 @@ export const FilterGroup = ({
             step="25"
             value={filters.priceRange[1]}
             onChange={(e) =>
-              setFilters((prev: any) => ({
+              setFilters((prev) => ({
                 ...prev,
-                priceRange: [prev.priceRange[0], parseInt(e.target.value)],
+                priceRange: [prev.priceRange[0], parseInt(e.target.value, 10)],
               }))
             }
             className="w-full h-1.5 bg-zinc-100 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-[#4A3728]"
@@ -137,7 +167,7 @@ export const FilterGroup = ({
           <div className="flex justify-between mt-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">HASTA</span>
             <span className="text-sm font-black text-zinc-900 dark:text-zinc-100">
-              ${filters.priceRange[1].toLocaleString()}
+              ${filters.priceRange[1].toLocaleString("es-EC")}
             </span>
           </div>
         </div>

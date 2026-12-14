@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import { Jost } from "next/font/google";
 import "@/styles/globals.css";
 import Navbar from "@/components/layout/navBar/NavBar";
+import Footer from "@/components/layout/footer/Footer";
 import { MainProvider } from "@/providers/MainProvider";
-import dynamic from "next/dynamic";
-const Footer = dynamic(() => import("@/components/layout/footer/Footer"), {
-  loading: () => <p>...Cargando</p>,
-});
+import { ThemeProvider } from "@/providers/ThemeProvider";
 
 const jost = Jost({
   variable: "--font-jost",
@@ -16,65 +14,21 @@ const jost = Jost({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.mueblesmaldonadoec.com"),
   title:
-    "Muebles Maldonado | ¡Muebles a medida y modernos con los mejores precios en Quito Ecuador!",
+    "Muebles Maldonado | Muebles a medida y modernos en Quito, Ecuador",
   description:
-    "Fabricantes de muebles en Quito ¡con instalación gratis!. Muebles de cocina, camas, closets, veladores, muebles de TV, aparadores, libreros, escritorios, muebles de oficina de calidad para tu hogar a buenos precios en madera y melamina.",
+    "Fabricantes directos de muebles modernos y a medida en Quito. Cocinas, clósets, dormitorios, muebles de TV y oficina en melamina Pelikano, Masisa y Edimca con envío e instalación.",
   keywords: [
     "muebles quito",
-    "muebles en quito",
-    "muebles en ecuador",
-    "fabricantes muebles quito",
-    "muebles a medida",
-    "muebles personalizados",
-    "muebles modernos",
-    "muebles económicos",
-    "muebles de calidad",
-    "muebles hechos a mano",
-    "muebles de cocina",
+    "muebles a medida quito",
+    "fabricantes de muebles quito",
+    "muebles de melamina",
+    "muebles de cocina quito",
+    "closets a medida quito",
     "muebles de dormitorio",
-    "muebles de oficina",
-    "muebles de tv",
-    "muebles de baño",
-    "veladores",
-    "camas",
-    "closets",
-    "aparadores",
-    "libreros",
-    "escritorios",
-    "mesas de comedor quito",
-    "muebles minimalistas quito",
-    "muebles contemporaneos quito",
-    "muebles modulares quito",
-    "muebles para departamentos pequeños",
-    "carpinteria en quito",
-    "carpinteros en quito",
-    "diseño de muebles quito",
-    "remodelacion de muebles",
-    "muebles a credito quito",
-    "muebles con financiamiento",
-    "muebles en oferta quito",
-    "tienda de muebles online quito",
-    "showroom de muebles quito",
-    "envio de muebles a domicilio quito",
-    "muebles de madera quito",
-    "fabricacion de muebles en quito",
-    "muebles exclusivos quito",
-    "muebles para hogar quito",
-    "muebles corporativos quito",
-    "muebles para negocios quito",
-    "decoracion de interiores quito",
-    "muebles de lujo quito",
-    "muebles de melamina en Quito",
-    "muebles de melamina a medida",
-    "muebles en melamina económicos",
-    "fabricantes de muebles de melamina",
-    "closets de melamina Quito",
-    "cocinas de melamina Quito",
-    "muebles modulares de melamina",
-    "escritorios de melamina Quito",
-    "muebles de melamina modernos",
-    "muebles de melamina para oficina",
+    "muebles de tv modernos",
+    "escritorios de oficina quito",
   ],
   alternates: {
     canonical: "https://www.mueblesmaldonadoec.com",
@@ -108,8 +62,6 @@ export const metadata: Metadata = {
     ],
   },
 };
-
-import { ThemeProvider } from "@/providers/ThemeProvider";
 
 const jsonLd = {
   "@context": "https://schema.org",

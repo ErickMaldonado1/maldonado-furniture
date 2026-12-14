@@ -84,7 +84,7 @@ export const ProductService = {
   },
 
   async getBySlug(slug: string) {
-    let product = await prisma.product.findUnique({
+    const product = await prisma.product.findUnique({
       where: { slug },
       include: {
         images: true,
@@ -92,18 +92,17 @@ export const ProductService = {
       },
     });
 
-    if (!product) {
-      const allProducts = await prisma.product.findMany({
-        where: { isActive: true },
-        include: {
-          images: true,
-          variants: { include: { dimensions: true } },
-        },
-      });
-      product = allProducts.find((p) => slugify(p.name) === slug) || null;
-    }
+    if (product) return product;
 
-    return product;
+    // Lightweight fallback scan on id+name only when slug wasn't persisted yet
+    const candidates = await prisma.product.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true },
+    });
+    const matched = candidates.find((p) => slugify(p.name) === slug);
+    if (!matched) return null;
+
+    return await this.getById(matched.id);
   },
 
   async create(data: ProductCreateInput) {
@@ -343,11 +342,18 @@ export const ProductService = {
   },
 
   async getBestSellers(limit = 8) {
-    const products = await prisma.product.findMany({
+    const prioritized = await prisma.product.findMany({
       where: {
         isActive: true,
+        OR: [
+          { subcategory: { contains: "escritorio", mode: "insensitive" } },
+          { subcategory: { contains: "cama", mode: "insensitive" } },
+          { subcategory: { contains: "tv", mode: "insensitive" } },
+          { subcategory: { contains: "closet", mode: "insensitive" } },
+          { subcategory: { contains: "comoda", mode: "insensitive" } },
+        ],
       },
-      take: limit * 2,
+      take: limit,
       include: {
         images: true,
         variants: { include: { dimensions: true } },
@@ -355,26 +361,49 @@ export const ProductService = {
       orderBy: { createdAt: "desc" },
     });
 
-    const prioritized = products.filter((p) => {
-      const sub = (p.subcategory || "").toLowerCase();
-      return (
-        sub.includes("escritorio") ||
-        sub.includes("cama") ||
-        sub.includes("tv") ||
-        sub.includes("closet") ||
-        sub.includes("comoda")
-      );
+    if (prioritized.length >= limit) {
+      return prioritized;
+    }
+
+    const fallback = await prisma.product.findMany({
+      where: {
+        isActive: true,
+        id: { notIn: prioritized.map((p) => p.id) },
+      },
+      take: limit - prioritized.length,
+      include: {
+        images: true,
+        variants: { include: { dimensions: true } },
+      },
+      orderBy: { createdAt: "desc" },
     });
 
-    return (prioritized.length >= limit ? prioritized : products).slice(0, limit);
+    return [...prioritized, ...fallback];
   },
 
   async getSmallSpaceSolutions(limit = 8) {
-    const products = await prisma.product.findMany({
+    const compactItems = await prisma.product.findMany({
       where: {
         isActive: true,
+        OR: [
+          { subcategory: { contains: "velador", mode: "insensitive" } },
+          { subcategory: { contains: "recibidor", mode: "insensitive" } },
+          { subcategory: { contains: "librero", mode: "insensitive" } },
+          { subcategory: { contains: "archivador", mode: "insensitive" } },
+          { name: { contains: "repisa", mode: "insensitive" } },
+          { name: { contains: "modular", mode: "insensitive" } },
+          {
+            variants: {
+              some: {
+                dimensions: {
+                  width: { lte: 120 },
+                },
+              },
+            },
+          },
+        ],
       },
-      take: limit * 3,
+      take: limit,
       include: {
         images: true,
         variants: { include: { dimensions: true } },
@@ -382,23 +411,24 @@ export const ProductService = {
       orderBy: { createdAt: "desc" },
     });
 
-    const compactItems = products.filter((p) => {
-      const sub = (p.subcategory || "").toLowerCase();
-      const name = (p.name || "").toLowerCase();
-      const dims = p.variants?.[0]?.dimensions;
-      const isNarrow = dims && dims.width <= 120;
-      return (
-        isNarrow ||
-        sub.includes("velador") ||
-        sub.includes("recibidor") ||
-        sub.includes("librero") ||
-        sub.includes("archivador") ||
-        name.includes("repisa") ||
-        name.includes("modular")
-      );
+    if (compactItems.length >= limit) {
+      return compactItems;
+    }
+
+    const fallback = await prisma.product.findMany({
+      where: {
+        isActive: true,
+        id: { notIn: compactItems.map((p) => p.id) },
+      },
+      take: limit - compactItems.length,
+      include: {
+        images: true,
+        variants: { include: { dimensions: true } },
+      },
+      orderBy: { createdAt: "desc" },
     });
 
-    return (compactItems.length >= limit ? compactItems : products).slice(0, limit);
+    return [...compactItems, ...fallback];
   },
 };
 

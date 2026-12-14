@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -15,18 +15,11 @@ import {
 } from "react-icons/hi";
 import { useTheme } from "next-themes";
 import UserDropdown from "./UserDropdown";
+import DesktopNav from "@/components/layout/menu/DesktopNav";
+import SearchBar from "@/components/shop/filters/SearchBar";
 import { categories } from "@/utils/categories";
 import { useCartStore } from "@/store/cart-store";
 import { useFavoritesStore } from "@/store/favorites-store";
-
-const DesktopNav = dynamic(
-  () => import("@/components/layout/menu/DesktopNav"),
-  { ssr: false },
-);
-
-const SearchBar = dynamic(() => import("@/components/shop/filters/SearchBar"), {
-  ssr: false,
-});
 
 const MegaMenu = dynamic(() => import("@/components/layout/menu/MegaMenu"), {
   ssr: false,
@@ -44,6 +37,8 @@ const AuthDrawer = dynamic(() => import("@/components/layout/AuthDrawer"), {
 const FavoritesMenu = dynamic(() => import("./FavoritesMenu"), { ssr: false });
 const CartDrawer = dynamic(() => import("./CartDrawer"), { ssr: false });
 
+const emptySubscribe = () => () => {};
+
 const Navbar = () => {
   const pathname = usePathname();
   const [favoritesOpen, setFavoritesOpen] = useState(false);
@@ -52,10 +47,23 @@ const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [isHoveringMenu, setIsHoveringMenu] = useState(false);
   const [isAuthDrawerOpen, setIsAuthDrawerOpen] = useState(false);
+  const [prevPathname, setPrevPathname] = useState(pathname);
+
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    setActiveMenu(null);
+    setIsHoveringMenu(false);
+    setIsMobileMenuOpen(false);
+    setIsMobileSearchOpen(false);
+  }
 
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const openTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -70,13 +78,6 @@ const Navbar = () => {
   );
   const cartItems = useCartStore((state) => state.cart);
   const favorites = useFavoritesStore((state) => state.favorites);
-
-  useEffect(() => {
-    setActiveMenu(null);
-    setIsHoveringMenu(false);
-    setIsMobileMenuOpen(false);
-    setIsMobileSearchOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -148,10 +149,7 @@ const Navbar = () => {
   };
 
   useEffect(() => {
-    setMounted(true);
-
     if (!isHomePage) {
-      setIsScrolled(true);
       return;
     }
 
@@ -160,6 +158,7 @@ const Navbar = () => {
       setIsScrolled(offset > 15);
     };
 
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isHomePage]);

@@ -80,7 +80,15 @@ export default function ProductListingClient({
     if (params.toString() !== searchParams.toString()) {
       router.replace(`${pathname}?${params.toString()}`, { scroll: false });
     }
-  }, [filters, pathname, router, searchParams]);
+  }, [filters, pathname, router, searchParams, availableOptions.maxPrice]);
+
+  const activeFiltersCount =
+    filters.categories.length +
+    filters.subcategories.length +
+    filters.colors.length +
+    filters.styles.length +
+    filters.materials.length +
+    (filters.priceRange[1] < (availableOptions.maxPrice || 1500) ? 1 : 0);
 
   useEffect(() => {
     if (isMobileFiltersOpen) {
@@ -153,10 +161,14 @@ export default function ProductListingClient({
               </select>
 
               <button
+                type="button"
                 onClick={() => setIsMobileFiltersOpen(true)}
-                className="lg:hidden flex items-center gap-2 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider shadow-lg active:scale-95 transition-transform"
+                className="lg:hidden flex items-center gap-2 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider shadow-lg active:scale-95 transition-transform cursor-pointer"
               >
-                <AdjustmentsHorizontal width={18} height={18} /> Filtros
+                <AdjustmentsHorizontal width={18} height={18} />
+                <span>
+                  Filtros{activeFiltersCount > 0 ? ` (${activeFiltersCount})` : ""}
+                </span>
               </button>
             </div>
           </div>
@@ -234,7 +246,7 @@ export default function ProductListingClient({
                   }
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-[#4A3728] cursor-pointer"
                 >
-                  <span>Hasta ${filters.priceRange[1].toLocaleString()}</span>
+                  <span>Hasta ${filters.priceRange[1].toLocaleString("es-EC")}</span>
                   <XMark className="w-3 h-3" aria-hidden="true" />
                 </button>
               )}

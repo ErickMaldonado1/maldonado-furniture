@@ -9,12 +9,15 @@ import { Truck } from "@/utils/icons/shop";
 import { toast } from "sonner";
 import { useCartStore } from "@/store/cart-store";
 import { useFavoritesStore } from "@/store/favorites-store";
-import { slugify } from "@/utils/slug_url";
-import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ProductWithRelations } from "@/types/product-service";
-import cloudinaryLoader from "@/utils/cloudinaryLoader";
-import { COLOR_MAP } from "@/utils/filter-textures";
+import {
+  buildProductPath,
+  formatPriceEC,
+  getDiscountedPrice,
+  getProductColorVariants,
+  normalizeColorKey,
+} from "@/utils/product-variants";
 import { Whatsapp } from "@/utils/icons/social";
 
 interface ProductCardProps {
@@ -23,27 +26,56 @@ interface ProductCardProps {
   priority?: boolean;
 }
 
+const FALLBACK_IMAGE =
+  "https://res.cloudinary.com/dwvruzkll/image/upload/v1769123783/dormitorio_ig6v5k.webp";
+
+const emptySubscribe = () => () => {};
+
 export default function ProductCard({
   product,
   index,
   priority = false,
 }: ProductCardProps) {
-  const router = useRouter();
   const { addToCart, isInCart } = useCartStore();
   const { isFavorite, toggleFavorite } = useFavoritesStore();
-  const isFav = isFavorite(product.id);
-  const firstVariant = product.variants?.[0];
-  const inCart = isInCart(product.id, firstVariant?.id);
-  const [isMounted, setIsMounted] = useState(false);
+  const isMounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+  const isFav = isMounted && isFavorite(product.id);
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
+  const colorVariants = useMemo(
+    () => getProductColorVariants(product),
+    [product],
+  );
+
+  const [selectedColor, setSelectedColor] = useState<string | null>(
+    () => colorVariants[0]?.color ?? null,
+  );
+  const [failedPrimarySrc, setFailedPrimarySrc] = useState<string | null>(null);
+  const [failedSecondarySrc, setFailedSecondarySrc] = useState<string | null>(
+    null,
+  );
+
+  const activeColorOption = useMemo(() => {
+    if (!colorVariants.length) return null;
+    if (!selectedColor) return colorVariants[0];
+    return (
+      colorVariants.find(
+        (v) => normalizeColorKey(v.color) === normalizeColorKey(selectedColor),
+      ) || colorVariants[0]
+    );
+  }, [colorVariants, selectedColor]);
+
+  const activeVariant = activeColorOption?.variant || product.variants?.[0];
+  const inCart = isInCart(product.id, activeVariant?.id);
 
   const rawImageUrl =
+    activeColorOption?.primaryImage ||
     product.images?.[0]?.url ||
-    "https://res.cloudinary.com/dwvruzkll/image/upload/v1769123783/dormitorio_ig6v5k.webp";
-  const rawSecondImageUrl = product.images?.[1]?.url || null;
+    FALLBACK_IMAGE;
+  const rawSecondImageUrl = activeColorOption?.secondaryImage || null;
 
   const getOptimizedImage = (url: string, width: number = 800) => {
     if (!url || !url.includes("cloudinary.com")) return url;
@@ -52,47 +84,84 @@ export default function ProductCard({
 
   const imageUrl = getOptimizedImage(rawImageUrl, 700);
 
-  const secondImageUrl = rawSecondImageUrl
-    ? getOptimizedImage(rawSecondImageUrl, 700)
-    : null;
-
-  const productPath =
-    `/${slugify(product.category || "")}/${slugify(product.subcategory || "")}/${slugify(product.name)}`.replace(
-      /\/+/g,
-      "/",
-    );
+  const productPath = buildProductPath(
+    product.category,
+    product.subcategory,
+    product.name,
+    activeColorOption?.color,
+  );
 
   const [isHovered, setIsHovered] = useState(false);
 
+  const activeBasePrice =
+    activeVariant?.price != null && activeVariant.price > 0
+      ? activeVariant.price
+      : product.price;
   const hasDiscount = (product.discount ?? 0) > 0;
-  const finalPrice = hasDiscount
-    ? product.price - (product.price * (product.discount ?? 0)) / 100
-    : product.price;
+  const finalPrice = getDiscountedPrice(activeBasePrice, product.discount);
   const cartStatus = isMounted && inCart;
 
-  const colorSwatches = useMemo(() => {
-    const rawColors = [
-      ...(Array.isArray(product.variants)
-        ? product.variants.map((v) => v.color).filter(Boolean)
-        : []),
-      ...(Array.isArray(product.colors) ? product.colors : []),
-    ] as string[];
-
-    const unique = Array.from(
-      new Set(rawColors.map((c) => c.trim()).filter(Boolean)),
+  const { hasMultiplePrices, extraSizesCount } = useMemo(() => {
+    const variants = Array.isArray(product.variants) ? product.variants : [];
+    const prices = new Set(
+      variants.map((v) =>
+        v.price != null && v.price > 0 ? v.price : product.price,
+      ),
     );
+    const sizeKeys = new Set(
+      variants
+        .map((v) =>
+          v.sizeLabel?.trim() ||
+          (v.dimensions
+            ? `${v.dimensions.height}x${v.dimensions.width}x${v.dimensions.depth}`
+            : ""),
+        )
+        .filter(Boolean),
+    );
+    return {
+      hasMultiplePrices: prices.size > 1,
+      extraSizesCount: Math.max(0, sizeKeys.size - 1),
+    };
+  }, [product.variants, product.price]);
 
-    return unique.map((name) => {
-      const lower = name.toLowerCase();
-      const mapKey = Object.keys(COLOR_MAP).find(
-        (k) => k.toLowerCase() === lower,
-      );
-      return {
-        name,
-        hex: mapKey ? COLOR_MAP[mapKey] : "#C8B8A6",
-      };
-    });
-  }, [product.variants, product.colors]);
+  const prefetchedUrlsRef = useRef<Set<string>>(new Set());
+  const swatchRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const prefetchVariantImage = (url: string | null) => {
+    if (!url || typeof window === "undefined") return;
+    const optimized = getOptimizedImage(url, 700);
+    if (prefetchedUrlsRef.current.has(optimized)) return;
+    prefetchedUrlsRef.current.add(optimized);
+    const img = new window.Image();
+    img.src = optimized;
+  };
+
+  const handleSelectColor = (
+    e: React.MouseEvent,
+    color: string,
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setSelectedColor(color);
+  };
+
+  const handleSwatchKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    idx: number,
+    total: number,
+  ) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const nextIdx =
+      e.key === "ArrowRight"
+        ? (idx + 1) % total
+        : (idx - 1 + total) % total;
+    const targetOption = colorVariants[nextIdx];
+    if (targetOption) {
+      setSelectedColor(targetOption.color);
+      swatchRefs.current[nextIdx]?.focus();
+    }
+  };
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -101,23 +170,26 @@ export default function ProductCard({
     if (inCart) return;
     addToCart({
       id: product.id,
-      name: product.name,
+      name: activeVariant?.name || product.name,
       price: finalPrice,
       quantity: 1,
       image: imageUrl,
-      variantId: firstVariant?.id,
-      sku: firstVariant?.sku || "N/A",
-      variantName: firstVariant?.color || "No especificado",
-      dimensions: firstVariant?.dimensions
-        ? `${firstVariant.dimensions.height}x${firstVariant.dimensions.width}x${firstVariant.dimensions.depth}cm`
-        : "Estándar",
+      variantId: activeVariant?.id,
+      sku: activeVariant?.sku || product.sku || "N/A",
+      variantName:
+        activeColorOption?.color || activeVariant?.color || "No especificado",
+      dimensions: activeVariant?.dimensions
+        ? `${activeVariant.dimensions.height}x${activeVariant.dimensions.width}x${activeVariant.dimensions.depth}cm`
+        : activeVariant?.sizeLabel || "Estándar",
       materials: product.materials?.join(", ") || "Melamina",
       category: product.category ?? undefined,
       subcategory: product.subcategory ?? undefined,
     });
 
     toast.success("¡Añadido al carrito!", {
-      description: product.name,
+      description: activeColorOption?.color
+        ? `${product.name} · ${activeColorOption.color}`
+        : product.name,
       duration: 3000,
       style: {
         background: "#F9F7F4",
@@ -166,25 +238,29 @@ export default function ProductCard({
   const handleWhatsAppQuote = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const dims = firstVariant?.dimensions
-      ? `${firstVariant.dimensions.width}x${firstVariant.dimensions.height}x${firstVariant.dimensions.depth} cm`
-      : "Medidas estándar";
-    const formattedPrice = finalPrice.toLocaleString("es-EC", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-    const message = `Hola Muebles Maldonado, me interesa cotizar este mueble:\n\n*Producto:* ${product.name}\n*Codigo:* ${firstVariant?.sku || product.sku || "N/A"}\n*Precio:* $${formattedPrice}\n*Medidas:* ${dims}\n*Acabado/Color:* ${firstVariant?.color || product.colors?.[0] || "A eleccion"}\n\nTienen disponibilidad y entrega en Quito?`;
+    const dims = activeVariant?.dimensions
+      ? `${activeVariant.dimensions.width}x${activeVariant.dimensions.height}x${activeVariant.dimensions.depth} cm`
+      : activeVariant?.sizeLabel || "Medidas estándar";
+    const formattedPrice = formatPriceEC(finalPrice);
+    const finishName =
+      activeColorOption?.color ||
+      activeVariant?.color ||
+      product.colors?.[0] ||
+      "A eleccion";
+    const message = `Hola Muebles Maldonado, me interesa cotizar este mueble:\n\n*Producto:* ${product.name}\n*Codigo:* ${activeVariant?.sku || product.sku || "N/A"}\n*Precio:* $${formattedPrice}\n*Medidas:* ${dims}\n*Acabado/Color:* ${finishName}\n\nTienen disponibilidad y entrega en Quito?`;
     window.open(
       `https://wa.me/593959504842?text=${encodeURIComponent(message)}`,
       "_blank",
     );
   };
 
-  const [imgError, setImgError] = useState(false);
-  const [imgError2, setImgError2] = useState(false);
+  const imgError = failedPrimarySrc === rawImageUrl;
+  const imgError2 =
+    rawSecondImageUrl !== null && failedSecondarySrc === rawSecondImageUrl;
 
-  const fallbackImage =
-    "https://res.cloudinary.com/dwvruzkll/image/upload/v1769123783/dormitorio_ig6v5k.webp";
+  const visibleVariantThumbs = colorVariants.slice(0, 4);
+  const extraVariantsCount = Math.max(0, colorVariants.length - 4);
+  const deliveryLabel = `${product.deliveryDays || 8} días`;
 
   return (
     <motion.div
@@ -197,27 +273,33 @@ export default function ProductCard({
       <div className="relative w-full aspect-square overflow-hidden bg-zinc-100 dark:bg-zinc-900 group/img">
         <Link
           href={productPath}
-          aria-label={`Ver detalles de ${product.name}`}
+          aria-label={
+            activeColorOption?.color
+              ? `Ver detalles de ${product.name} en acabado ${activeColorOption.color}`
+              : `Ver detalles de ${product.name}`
+          }
           className="block w-full h-full relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#634E3A]"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
         >
           <Image
-            loader={cloudinaryLoader}
-            src={imgError ? fallbackImage : rawImageUrl}
-            onError={() => setImgError(true)}
-            alt={product.name}
+            src={imgError ? FALLBACK_IMAGE : rawImageUrl}
+            onError={() => setFailedPrimarySrc(rawImageUrl)}
+            alt={
+              activeColorOption?.color
+                ? `${product.name} - ${activeColorOption.color}`
+                : product.name
+            }
             fill
             priority={priority}
             loading={priority ? undefined : "lazy"}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 320px"
             className="object-cover object-center transition-transform duration-700 group-hover/img:scale-105"
           />
-          {rawSecondImageUrl && (
+          {rawSecondImageUrl && rawSecondImageUrl !== rawImageUrl && (
             <Image
-              loader={cloudinaryLoader}
-              src={imgError2 ? fallbackImage : rawSecondImageUrl}
-              onError={() => setImgError2(true)}
+              src={imgError2 ? FALLBACK_IMAGE : rawSecondImageUrl}
+              onError={() => setFailedSecondarySrc(rawSecondImageUrl)}
               alt={`${product.name} - Vista alternativa`}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 320px"
@@ -228,7 +310,7 @@ export default function ProductCard({
           )}
         </Link>
 
-        <div className="absolute top-2 right-2 z-30 flex flex-col gap-2">
+        <div className="absolute top-2.5 right-2.5 z-30 flex flex-col gap-2">
           <button
             type="button"
             onClick={handleToggleFavorite}
@@ -240,7 +322,7 @@ export default function ProductCard({
             className={`p-1.5 sm:p-2 rounded-full backdrop-blur-md transition-all duration-300 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 cursor-pointer ${
               isFav
                 ? "bg-white text-red-500"
-                : "bg-black/20 text-white hover:bg-white hover:text-red-500 scale-90 hover:scale-100"
+                : "bg-black/25 text-white hover:bg-white hover:text-red-500 scale-95 hover:scale-100"
             }`}
           >
             {isFav ? (
@@ -254,19 +336,9 @@ export default function ProductCard({
           </button>
         </div>
 
-        <div className="hidden sm:flex absolute bottom-3 left-3 items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 dark:bg-black/70 backdrop-blur-md shadow-sm z-20 border border-black/5 dark:border-white/10 transition-all duration-300 pointer-events-none">
-          <Truck
-            className="w-3.5 h-3.5 text-[#567249] dark:text-[#A68B67]"
-            aria-hidden="true"
-          />
-          <span className="text-xs font-semibold text-neutral-800 dark:text-zinc-200">
-            {product.deliveryDays || 8} días
-          </span>
-        </div>
-
         {hasDiscount && product.discount !== null && (
           <div
-            className={`absolute top-3 left-3 z-20 px-2.5 py-1 rounded-sm text-xs font-semibold shadow-sm text-white transition-all duration-300 pointer-events-none ${
+            className={`absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide shadow-sm text-white transition-all duration-300 pointer-events-none ${
               product.discount >= 10
                 ? "bg-rose-800 shadow-rose-900/20"
                 : product.discount > 5
@@ -277,69 +349,168 @@ export default function ProductCard({
             -{product.discount}%
           </div>
         )}
+
+        {colorVariants.length > 1 && (
+          <div
+            role="group"
+            aria-label={`Variantes de color para ${product.name}`}
+            className="absolute bottom-2.5 left-2.5 z-20 inline-flex items-center gap-1 sm:gap-1.5 p-1 sm:p-1.5 rounded-xl bg-white/92 dark:bg-[#121212]/85 backdrop-blur-md border border-black/8 dark:border-white/12 shadow-sm max-w-[calc(100%-1.25rem)]"
+          >
+            {visibleVariantThumbs.map((option, idx) => {
+              const isSelected =
+                normalizeColorKey(activeColorOption?.color) ===
+                normalizeColorKey(option.color);
+              return (
+                <button
+                  key={option.color}
+                  ref={(el) => {
+                    swatchRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  onClick={(e) => handleSelectColor(e, option.color)}
+                  onMouseEnter={() =>
+                    prefetchVariantImage(option.primaryImage)
+                  }
+                  onFocus={() => prefetchVariantImage(option.primaryImage)}
+                  onKeyDown={(e) =>
+                    handleSwatchKeyDown(e, idx, visibleVariantThumbs.length)
+                  }
+                  title={option.color}
+                  aria-label={`Ver acabado ${option.color}`}
+                  aria-pressed={isSelected}
+                  className={`relative w-[22px] h-[22px] sm:w-7 sm:h-7 rounded-lg overflow-hidden transition-all duration-200 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A3728] dark:focus-visible:ring-[#D4B896] ${
+                    isSelected
+                      ? "ring-2 ring-[#4A3728] dark:ring-[#D4B896] ring-offset-1 ring-offset-white dark:ring-offset-[#121212] scale-[1.04] opacity-100"
+                      : "ring-1 ring-black/12 dark:ring-white/15 opacity-80 hover:opacity-100 hover:scale-105"
+                  }`}
+                >
+                  {option.swatchImage ? (
+                    <Image
+                      src={option.swatchImage}
+                      alt={option.color}
+                      fill
+                      sizes="32px"
+                      className="object-cover object-center"
+                    />
+                  ) : (
+                    <span
+                      className="block w-full h-full"
+                      style={{ backgroundColor: option.hex }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+
+            {extraVariantsCount > 0 && (
+              <Link
+                href={productPath}
+                aria-label={`Ver ${extraVariantsCount} acabados más de ${product.name}`}
+                className="h-[22px] sm:h-7 px-1.5 sm:px-2 rounded-lg bg-zinc-100/90 dark:bg-zinc-800/90 hover:bg-[#4A3728] hover:text-white dark:hover:bg-[#D4B896] dark:hover:text-zinc-950 text-[10px] sm:text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 flex items-center justify-center transition-colors shrink-0"
+              >
+                +{extraVariantsCount}
+              </Link>
+            )}
+          </div>
+        )}
       </div>
 
-      <div className="p-3 sm:p-4 flex flex-col flex-1 gap-2 cursor-default">
-        <div className="flex-1 space-y-1.5">
+      <div className="p-3 sm:p-4 flex flex-col flex-1 gap-2.5 cursor-default">
+        <div className="flex-1 flex flex-col gap-2">
           <Link
             href={productPath}
             title={product.name}
             className="focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#634E3A] rounded block"
           >
-            <h3 className="text-sm sm:text-base font-medium text-zinc-900 dark:text-zinc-100 line-clamp-2 min-h-[2.5rem] sm:min-h-[2.85rem] leading-snug group-hover:text-[#4A3728] dark:group-hover:text-[#D4B896] transition-colors duration-200">
+            <h3 className="text-sm sm:text-base font-medium text-zinc-900 dark:text-zinc-100 line-clamp-2 min-h-[2.5rem] sm:min-h-[2.8rem] leading-snug group-hover:text-[#4A3728] dark:group-hover:text-[#D4B896] transition-colors duration-200">
               {product.name}
             </h3>
           </Link>
 
-          <div className="flex items-center justify-between gap-2 min-h-[1.25rem]">
-            {product.variants?.[0]?.dimensions ? (
-              <p
-                className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 tracking-wide truncate"
-                title={`Alto ${product.variants[0].dimensions.height}cm × Ancho ${product.variants[0].dimensions.width}cm × Profundidad ${product.variants[0].dimensions.depth}cm`}
-              >
-                {product.variants[0].dimensions.height} × {product.variants[0].dimensions.width} × {product.variants[0].dimensions.depth} cm
-              </p>
-            ) : (
-              <span />
-            )}
-
-            {colorSwatches.length > 0 && (
-              <div
-                className="flex items-center gap-1 shrink-0"
-                aria-label={`${colorSwatches.length} acabados disponibles`}
-              >
-                {colorSwatches.slice(0, 3).map((swatch) => (
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-2 min-h-[1.25rem]">
+              {activeColorOption ? (
+                <div className="inline-flex items-center gap-1.5 min-w-0 px-2 py-0.5 rounded-full bg-[#FAF9F7] dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
                   <span
-                    key={swatch.name}
-                    title={swatch.name}
-                    className="w-3 h-3 rounded-full ring-1 ring-black/15 dark:ring-white/20 shrink-0"
-                    style={{ backgroundColor: swatch.hex }}
-                  />
-                ))}
-                {colorSwatches.length > 3 && (
-                  <span className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
-                    +{colorSwatches.length - 3}
+                    className="relative w-2.5 h-2.5 rounded-full ring-1 ring-black/15 dark:ring-white/20 shrink-0 overflow-hidden"
+                    style={{ backgroundColor: activeColorOption.hex }}
+                  >
+                    {activeColorOption.swatchImage && (
+                      <Image
+                        src={activeColorOption.swatchImage}
+                        alt=""
+                        fill
+                        sizes="16px"
+                        className="object-cover"
+                      />
+                    )}
                   </span>
-                )}
+                  <span className="text-[11px] font-medium text-zinc-700 dark:text-zinc-200 capitalize truncate">
+                    {activeColorOption.color}
+                  </span>
+                </div>
+              ) : (
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                  {product.materials?.[0] || "Melamina"}
+                </span>
+              )}
+
+              <div className="inline-flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0 tabular-nums">
+                <Truck
+                  className="w-3 h-3 text-[#567249] dark:text-[#A68B67]"
+                  aria-hidden="true"
+                />
+                <span>{deliveryLabel}</span>
               </div>
-            )}
+            </div>
+
+            <div className="flex items-center justify-between gap-2 min-h-[1.125rem]">
+              {activeVariant?.dimensions ? (
+                <p
+                  className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 tracking-wide truncate tabular-nums"
+                  title={`Alto ${activeVariant.dimensions.height}cm × Ancho ${activeVariant.dimensions.width}cm × Profundidad ${activeVariant.dimensions.depth}cm`}
+                >
+                  {activeVariant.dimensions.height} ×{" "}
+                  {activeVariant.dimensions.width} ×{" "}
+                  {activeVariant.dimensions.depth} cm
+                </p>
+              ) : (
+                <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                  {product.materials?.[0] || "Fabricación a medida"}
+                </p>
+              )}
+
+              {extraSizesCount > 0 && (
+                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800/90 text-zinc-600 dark:text-zinc-300 shrink-0 tabular-nums">
+                  +{extraSizesCount} {extraSizesCount === 1 ? "medida" : "medidas"}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
         <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-zinc-100 dark:border-white/5">
-          <div className="flex flex-col items-start cursor-default min-w-0">
+          <div className="flex flex-col items-start cursor-default min-w-0 tabular-nums">
             {hasDiscount && (
               <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400 line-through leading-tight mb-0.5">
-                <span className="sr-only">Precio original: </span>
-                ${product.price.toLocaleString()}
+                <span className="sr-only">Precio original: </span>$
+                {activeBasePrice.toLocaleString("es-EC")}
               </span>
             )}
-            <span className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-white leading-none">
+            <span className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-white leading-none flex items-baseline gap-1">
+              {hasMultiplePrices && (
+                <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                  Desde
+                </span>
+              )}
               <span className="sr-only">Precio actual: </span>
-              $
-              {finalPrice.toLocaleString(undefined, {
-                minimumFractionDigits: 2,
-              })}
+              <span>
+                $
+                {finalPrice.toLocaleString("es-EC", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </span>
             </span>
           </div>
 
@@ -349,7 +520,7 @@ export default function ProductCard({
               onClick={handleWhatsAppQuote}
               title={`Cotizar ${product.name} por WhatsApp`}
               aria-label={`Cotizar ${product.name} por WhatsApp`}
-              className="h-8 w-8 sm:h-9 sm:w-auto sm:px-2.5 rounded-lg bg-emerald-50 text-[#166534] border border-emerald-700/20 hover:bg-[#166534] hover:text-white dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-500/30 dark:hover:bg-emerald-700 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] flex items-center justify-center gap-1 text-xs font-semibold transition-colors active:scale-95 cursor-pointer"
+              className="h-8 w-8 sm:h-9 sm:w-auto sm:px-2.5 rounded-xl bg-emerald-50 text-[#166534] border border-emerald-700/20 hover:bg-[#166534] hover:text-white dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-500/30 dark:hover:bg-emerald-700 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] flex items-center justify-center gap-1 text-xs font-semibold transition-colors active:scale-95 cursor-pointer"
             >
               <Whatsapp
                 className="w-3.5 h-3.5 shrink-0"
@@ -372,7 +543,7 @@ export default function ProductCard({
                   ? `${product.name} en la cesta`
                   : `Añadir ${product.name} al carrito`
               }
-              className={`h-8 w-8 sm:h-9 sm:w-9 rounded-lg flex items-center justify-center text-xs font-medium transition-all shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-white ${
+              className={`h-8 w-8 sm:h-9 sm:w-9 rounded-xl flex items-center justify-center text-xs font-medium transition-all shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-white ${
                 cartStatus
                   ? "bg-zinc-200 text-zinc-700 cursor-not-allowed dark:bg-zinc-800 dark:text-zinc-300"
                   : "bg-[#141414] text-white hover:bg-[#4A3728] active:scale-95 dark:bg-white dark:text-black dark:hover:bg-[#D4B896]"

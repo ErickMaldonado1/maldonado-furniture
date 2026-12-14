@@ -10,6 +10,16 @@ export default withAuth(
       return NextResponse.redirect(new URL("/", req.url));
     }
 
+    if (token && token.exp) {
+      const currentTime = Math.floor(Date.now() / 1000);
+      const expirationTime = typeof token.exp === "number" ? token.exp : 0;
+      if (currentTime > expirationTime) {
+        const url = new URL("/login", req.url);
+        url.searchParams.set("expired", "true");
+        return NextResponse.redirect(url);
+      }
+    }
+
     return NextResponse.next();
   },
   {
@@ -19,9 +29,9 @@ export default withAuth(
     pages: {
       signIn: "/login",
     },
-  }
+  },
 );
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/ordenes/:path*", "/profile/:path*"],
 };

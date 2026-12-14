@@ -1,4 +1,4 @@
-import { Product, ProductVariant, ProductImage } from "@prisma/client";
+import type { Product, ProductVariant, ProductImage } from "@prisma/client";
 
 export interface ProductFilters {
   category?: string;

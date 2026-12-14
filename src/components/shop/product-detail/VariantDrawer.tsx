@@ -4,19 +4,27 @@ import { useMemo } from "react";
 import Image from "next/image";
 import Drawer from "@/components/ui/Drawer";
 import { SiblingProduct } from "@/app/(shop)/[category]/[subcategory]/[slug]/ProductDetailClient";
+import { DbColorItem, ProductVariantItem } from "@/utils/product-variants";
+
+interface VariantDrawerImage {
+  id?: string;
+  url: string;
+  color?: string | null;
+  variantId?: string | null;
+}
 
 interface VariantDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   drawerType: "color" | "size";
   productName: string;
-  productImages: any[];
+  productImages: VariantDrawerImage[];
   price: number;
   finalPrice: number;
   discount?: number | null;
   sku: string;
-  variants: any[];
-  selectedVariant: any;
+  variants: ProductVariantItem[];
+  selectedVariant: ProductVariantItem | null;
   siblingProducts?: SiblingProduct[];
   selectedColor: string | null;
   selectedSize: string | null;
@@ -24,7 +32,7 @@ interface VariantDrawerProps {
   onSelectColor: (color: string) => void;
   onSelectSize: (size: string) => void;
   onSelectDimension: (dimension: string) => void;
-  dbColors?: any[];
+  dbColors?: DbColorItem[];
 }
 
 export function VariantDrawer({
@@ -151,7 +159,7 @@ export function VariantDrawer({
 
                 const dbColor = dbColors.find(
                   (c) =>
-                    c.name.toLowerCase().trim() ===
+                    (c.name || "").toLowerCase().trim() ===
                     item.color.toLowerCase().trim(),
                 );
 
@@ -185,10 +193,12 @@ export function VariantDrawer({
                           style={{ backgroundColor: dbColor.hexCode || "#ccc" }}
                         >
                           {dbColor.imageUrl && (
-                            <img
+                            <Image
                               src={dbColor.imageUrl}
                               alt={item.color}
-                              className="w-full h-full object-cover"
+                              fill
+                              sizes="80px"
+                              className="object-cover"
                             />
                           )}
                         </div>
