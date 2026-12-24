@@ -92,7 +92,7 @@ export default function ProyectosPage() {
         <div className="flex flex-col md:flex-row justify-between items-center md:items-end gap-4">
           <div className="text-center md:text-left space-y-2">
             <span className="label-premium text-[#634E3A] dark:text-[#D4B896] block">
-              Experiencia Comprobada · Quito y Valles
+              Experiencia Comprobada · Quito, Ecuador
             </span>
             <h1 className="text-2xl md:text-3xl lg:text-4xl font-medium text-zinc-900 dark:text-white leading-none">
               Proyectos{" "}
