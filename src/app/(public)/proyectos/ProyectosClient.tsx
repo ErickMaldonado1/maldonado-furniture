@@ -1,19 +1,44 @@
 "use client";
-import React, { useState, useMemo, useEffect, useCallback } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { proyectos, categorias, Proyecto } from "@/utils/proyectos";
-import { Close } from "@/utils/icons/layout";
 import { Plus } from "@/utils/icons/actions";
-import { ChevronLeft, ChevronRight } from "@/utils/icons/navigation";
-import { Whatsapp } from "@/utils/icons/social";
-import { Images } from "lucide-react";
+import { ArrowUp, Images } from "lucide-react";
 import Image from "next/image";
+import { ProjectLightbox } from "@/components/projects/ProjectLightbox";
+
+type Categoria = (typeof categorias)[number];
+
+const PAGE_INITIAL_COUNT = 12;
+const PAGE_STEP_COUNT = 8;
+
+function resolveCategoryParam(raw: string | null): Categoria {
+  if (!raw) return "Todos";
+  const match = categorias.find(
+    (cat) => cat.toLowerCase() === raw.trim().toLowerCase(),
+  );
+  return match ?? "Todos";
+}
+
+function getUniqueImages(project: Proyecto): string[] {
+  return Array.from(new Set([project.mainImg, ...project.gallery]));
+}
 
 export default function ProyectosPage() {
-  const [filter, setFilter] = useState("Todos");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const filter = resolveCategoryParam(searchParams.get("categoria"));
+
   const [selectedProject, setSelectedProject] = useState<Proyecto | null>(null);
-  const [currentImgIdx, setCurrentImgIdx] = useState(0);
-  const [visibleItems, setVisibleItems] = useState(12);
+  const [visibleItems, setVisibleItems] = useState(PAGE_INITIAL_COUNT);
+  const [prevFilter, setPrevFilter] = useState<Categoria>(filter);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+
+  if (prevFilter !== filter) {
+    setPrevFilter(filter);
+    setVisibleItems(PAGE_INITIAL_COUNT);
+  }
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { Todos: proyectos.length };
@@ -23,12 +48,6 @@ export default function ProyectosPage() {
     return counts;
   }, []);
 
-  const allImages = useMemo(() => {
-    if (!selectedProject) return [];
-    const combined = [selectedProject.mainImg, ...selectedProject.gallery];
-    return Array.from(new Set(combined));
-  }, [selectedProject]);
-
   const filtered = useMemo(() => {
     return filter === "Todos"
       ? proyectos
@@ -36,66 +55,41 @@ export default function ProyectosPage() {
   }, [filter]);
 
   const displayedProjects = filtered.slice(0, visibleItems);
+  const progressPct =
+    filtered.length > 0
+      ? Math.min(
+          100,
+          Math.round((displayedProjects.length / filtered.length) * 100),
+        )
+      : 0;
 
-  const loadMore = () => setVisibleItems((prev) => prev + 8);
+  const loadMore = () => setVisibleItems((prev) => prev + PAGE_STEP_COUNT);
 
-  const handleFilterChange = (cat: string) => {
-    setFilter(cat);
-    setVisibleItems(12);
+  const handleFilterChange = (cat: Categoria) => {
+    setVisibleItems(PAGE_INITIAL_COUNT);
+    const params = new URLSearchParams(searchParams.toString());
+    if (cat === "Todos") {
+      params.delete("categoria");
+    } else {
+      params.set("categoria", cat);
+    }
+    const qs = params.toString();
+    router.replace(qs ? `/proyectos?${qs}` : "/proyectos", { scroll: false });
   };
-
-  const nextImg = useCallback(
-    (e?: React.MouseEvent) => {
-      e?.stopPropagation();
-      if (allImages.length > 1) {
-        setCurrentImgIdx((prev) => (prev + 1) % allImages.length);
-      }
-    },
-    [allImages.length],
-  );
-
-  const prevImg = useCallback(
-    (e?: React.MouseEvent) => {
-      e?.stopPropagation();
-      if (allImages.length > 1) {
-        setCurrentImgIdx(
-          (prev) => (prev - 1 + allImages.length) % allImages.length,
-        );
-      }
-    },
-    [allImages.length],
-  );
 
   useEffect(() => {
-    if (!selectedProject) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedProject(null);
-      if (e.key === "ArrowRight") nextImg();
-      if (e.key === "ArrowLeft") prevImg();
+    const onScroll = () => {
+      setShowBackToTop(window.scrollY > 600);
     };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [selectedProject, nextImg, prevImg]);
-
-  const handleQuoteSimilar = (proy: Proyecto) => {
-    const message = `Hola Muebles Maldonado, vi el proyecto "${proy.title}" (${proy.category}) en su galería y me gustaría cotizar un diseño similar a medida.`;
-    window.open(
-      `https://wa.me/593959504842?text=${encodeURIComponent(message)}`,
-      "_blank",
-    );
-  };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <main className="mt-20 min-h-screen bg-white dark:bg-[#050505] transition-colors duration-300">
-      <section className="pt-8 md:pt-14 pb-8 max-w-360 mx-auto px-4 sm:px-6">
-        <div className="flex flex-col md:flex-row justify-between items-center md:items-end gap-6 border-b border-zinc-100 dark:border-zinc-800/50 pb-6 mb-6 md:mb-10">
+    <main className="mt-14 sm:mt-16 md:mt-[70px] lg:mt-[114px] min-h-screen bg-white dark:bg-[#050505] transition-colors duration-300">
+      <section className="pt-8 md:pt-12 pb-4 max-w-360 mx-auto px-4 sm:px-6">
+        <div className="flex flex-col md:flex-row justify-between items-center md:items-end gap-4">
           <div className="text-center md:text-left space-y-2">
             <span className="label-premium text-[#634E3A] dark:text-[#D4B896] block">
               Experiencia Comprobada · Quito y Valles
@@ -108,10 +102,26 @@ export default function ProyectosPage() {
             </h1>
           </div>
 
+          <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 tabular-nums">
+            Mostrando{" "}
+            <span className="font-semibold text-zinc-900 dark:text-white">
+              {displayedProjects.length}
+            </span>{" "}
+            de{" "}
+            <span className="font-semibold text-zinc-900 dark:text-white">
+              {filtered.length}
+            </span>{" "}
+            {filter === "Todos" ? "proyectos" : `en ${filter}`}
+          </p>
+        </div>
+      </section>
+
+      <div className="sticky top-[56px] sm:top-[64px] md:top-[69px] lg:top-[113px] z-30 bg-white/92 dark:bg-[#050505]/92 backdrop-blur-md border-b border-zinc-100 dark:border-zinc-800/60 mb-6 md:mb-10">
+        <div className="max-w-360 mx-auto px-4 sm:px-6 py-3">
           <div
             role="group"
             aria-label="Filtrar proyectos por categoría"
-            className="flex flex-wrap justify-center gap-2"
+            className="flex items-center flex-nowrap sm:flex-wrap justify-start sm:justify-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-0.5 sm:pb-0"
           >
             {categorias.map((cat) => {
               const isSelected = filter === cat;
@@ -121,10 +131,10 @@ export default function ProyectosPage() {
                   type="button"
                   onClick={() => handleFilterChange(cat)}
                   aria-pressed={isSelected}
-                  className={`px-4 sm:px-5 py-2 text-xs font-semibold tracking-wider uppercase transition-all duration-300 rounded-full border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A3728] ${
+                  className={`shrink-0 px-4 sm:px-5 py-2 text-xs font-semibold tracking-wider uppercase transition-all duration-300 rounded-full border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A3728] ${
                     isSelected
                       ? "bg-[#4A3728] border-[#4A3728] text-white shadow-md dark:bg-[#D4B896] dark:border-[#D4B896] dark:text-zinc-950"
-                      : "border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-[#4A3728] dark:hover:border-[#D4B896]"
+                      : "bg-white/80 dark:bg-zinc-950/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-[#4A3728] dark:hover:border-[#D4B896]"
                   }`}
                 >
                   {cat}{" "}
@@ -136,7 +146,7 @@ export default function ProyectosPage() {
             })}
           </div>
         </div>
-      </section>
+      </div>
 
       <section className="pb-16 max-w-360 mx-auto px-4 sm:px-6">
         <motion.div
@@ -145,9 +155,7 @@ export default function ProyectosPage() {
         >
           <AnimatePresence mode="popLayout">
             {displayedProjects.map((proy, index) => {
-              const totalPhotos = Array.from(
-                new Set([proy.mainImg, ...proy.gallery]),
-              ).length;
+              const totalPhotos = getUniqueImages(proy).length;
 
               return (
                 <motion.button
@@ -158,10 +166,7 @@ export default function ProyectosPage() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.25 }}
-                  onClick={() => {
-                    setSelectedProject(proy);
-                    setCurrentImgIdx(0);
-                  }}
+                  onClick={() => setSelectedProject(proy)}
                   aria-label={`Ver proyecto ${proy.title} (${totalPhotos} ${totalPhotos === 1 ? "foto" : "fotos"})`}
                   className="group cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A3728] rounded-2xl"
                 >
@@ -206,156 +211,61 @@ export default function ProyectosPage() {
           </AnimatePresence>
         </motion.div>
 
-        {visibleItems < filtered.length && (
-          <div className="mt-14 flex justify-center">
+        <div className="mt-12 sm:mt-14 flex flex-col items-center gap-4">
+          <div className="w-full max-w-xs space-y-1.5 text-center">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 tabular-nums">
+              Has visto {displayedProjects.length} de {filtered.length}{" "}
+              proyectos
+            </p>
+            <div className="h-1 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#4A3728] dark:bg-[#D4B896] transition-all duration-300"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+          </div>
+
+          {visibleItems < filtered.length && (
             <button
               type="button"
               onClick={loadMore}
               className="flex items-center gap-3 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-8 py-4 rounded-full text-xs sm:text-sm font-semibold tracking-wider uppercase hover:bg-[#4A3728] dark:hover:bg-[#D4B896] hover:text-white dark:hover:text-zinc-950 transition-all duration-300 group cursor-pointer"
             >
-              <span>Cargar más proyectos ({filtered.length - visibleItems})</span>
+              <span>
+                Cargar más proyectos ({filtered.length - visibleItems})
+              </span>
               <Plus
                 className="w-4 h-4 group-hover:rotate-90 transition-transform"
                 aria-hidden="true"
               />
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </section>
 
       <AnimatePresence>
-        {selectedProject && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Galería de ${selectedProject.title}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-100 bg-black/95 backdrop-blur-xl flex items-center justify-center p-4"
+        {showBackToTop && !selectedProject && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            aria-label="Volver arriba"
+            className="fixed bottom-24 right-5 sm:right-6 z-40 p-3 rounded-full bg-white/95 dark:bg-zinc-900/95 text-[#4A3728] dark:text-[#D4B896] border border-zinc-200 dark:border-zinc-700 shadow-lg hover:bg-[#4A3728] hover:text-white dark:hover:bg-[#D4B896] dark:hover:text-zinc-950 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A3728]"
           >
-            <button
-              type="button"
-              onClick={() => setSelectedProject(null)}
-              className="absolute top-5 right-5 text-white p-2.5 rounded-full bg-white/10 hover:bg-white/20 transition-all z-110 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              aria-label="Cerrar galería del proyecto"
-            >
-              <Close className="w-5 h-5" aria-hidden="true" />
-            </button>
-
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-5xl flex flex-col items-center"
-            >
-              <div className="relative w-full flex items-center justify-center">
-                {allImages.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={prevImg}
-                      aria-label="Imagen anterior del proyecto"
-                      className="absolute left-1 md:-left-16 text-white p-3 rounded-full bg-black/40 hover:bg-white/15 transition-colors z-20 cursor-pointer"
-                    >
-                      <ChevronLeft className="w-6 h-6" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={nextImg}
-                      aria-label="Imagen siguiente del proyecto"
-                      className="absolute right-1 md:-right-16 text-white p-3 rounded-full bg-black/40 hover:bg-white/15 transition-colors z-20 cursor-pointer"
-                    >
-                      <ChevronRight className="w-6 h-6" aria-hidden="true" />
-                    </button>
-                  </>
-                )}
-
-                <div
-                  className="relative flex items-center justify-center max-h-[68vh]"
-                  onContextMenu={(e) => e.preventDefault()}
-                >
-                  <motion.img
-                    key={currentImgIdx}
-                    initial={{ opacity: 0.4, scale: 0.99 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.2 }}
-                    src={allImages[currentImgIdx]}
-                    alt={`${selectedProject.title} - Foto ${currentImgIdx + 1}`}
-                    className="max-h-[68vh] object-contain rounded-xl shadow-sm select-none"
-                    draggable={false}
-                  />
-                  <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none overflow-hidden rounded-xl opacity-45">
-                    <div className="relative w-16 h-16 md:w-24 md:h-24 mb-1">
-                      <Image
-                        src="/assets/images/logoA.webp"
-                        alt="Watermark Muebles Maldonado"
-                        fill
-                        unoptimized
-                        className="object-contain drop-shadow-md"
-                        draggable={false}
-                      />
-                    </div>
-                    <div className="text-white font-semibold text-xs md:text-sm tracking-wide drop-shadow-md">
-                      +593 95 950 4842
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-5 text-center space-y-3">
-                <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-widest text-[#D4B896]">
-                    {selectedProject.category}
-                  </span>
-                  <h3 className="text-white font-semibold text-base md:text-lg mt-0.5">
-                    {selectedProject.title}
-                  </h3>
-                  <p className="text-zinc-400 text-xs uppercase tracking-wider font-medium mt-1 tabular-nums">
-                    {currentImgIdx + 1} / {allImages.length}
-                  </p>
-                </div>
-
-                {allImages.length > 1 && (
-                  <div className="flex items-center justify-center gap-2 overflow-x-auto max-w-full py-1">
-                    {allImages.map((imgUrl, idx) => (
-                      <button
-                        key={imgUrl}
-                        type="button"
-                        onClick={() => setCurrentImgIdx(idx)}
-                        aria-label={`Ver foto ${idx + 1}`}
-                        className={`relative w-12 h-12 rounded-lg overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${
-                          currentImgIdx === idx
-                            ? "border-[#D4B896] scale-105"
-                            : "border-transparent opacity-55 hover:opacity-100"
-                        }`}
-                      >
-                        <Image
-                          src={imgUrl}
-                          alt=""
-                          fill
-                          sizes="48px"
-                          className="object-cover"
-                        />
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => handleQuoteSimilar(selectedProject)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#166534] hover:bg-[#14532d] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-lg cursor-pointer"
-                  >
-                    <Whatsapp className="w-4 h-4" aria-hidden="true" />
-                    <span>Cotizar un diseño similar</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </motion.div>
+            <ArrowUp className="w-4 h-4" aria-hidden="true" />
+          </motion.button>
         )}
       </AnimatePresence>
+
+      <ProjectLightbox
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+        projectsList={filtered}
+        onSelectProject={setSelectedProject}
+      />
     </main>
   );
 }

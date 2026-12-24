@@ -1,13 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { proyectos, Proyecto } from "@/utils/proyectos";
-import { motion, AnimatePresence } from "framer-motion";
-import { Close } from "@/utils/icons/layout";
+import { proyectos, categorias, Proyecto } from "@/utils/proyectos";
 import { Plus } from "@/utils/icons/actions";
-import { ChevronLeft, ChevronRight } from "@/utils/icons/navigation";
+import { ProjectLightbox } from "@/components/projects/ProjectLightbox";
 
 export default function RecentProjects({
   categorySlug,
@@ -15,9 +13,16 @@ export default function RecentProjects({
   categorySlug: string;
 }) {
   const [selectedProject, setSelectedProject] = useState<Proyecto | null>(null);
-  const [currentImgIdx, setCurrentImgIdx] = useState(0);
 
   const normalizedSlug = categorySlug.toLowerCase();
+  const projectsLinkHref = useMemo(() => {
+    if (normalizedSlug === "closets") return "/proyectos?categoria=Dormitorio";
+    const matched = categorias.find(
+      (cat) => cat !== "Todos" && normalizedSlug.includes(cat.toLowerCase()),
+    );
+    return matched ? `/proyectos?categoria=${matched}` : "/proyectos";
+  }, [normalizedSlug]);
+
   const categoryProjects = proyectos
     .filter((p) => {
       const pCategory = p.category.toLowerCase();
@@ -44,26 +49,6 @@ export default function RecentProjects({
     .slice(0, 6);
 
   if (categoryProjects.length === 0) return null;
-
-  const allImages = selectedProject
-    ? Array.from(new Set([selectedProject.mainImg, ...selectedProject.gallery]))
-    : [];
-
-  const nextImg = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (allImages.length > 0) {
-      setCurrentImgIdx((currentImgIdx + 1) % allImages.length);
-    }
-  };
-
-  const prevImg = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (allImages.length > 0) {
-      setCurrentImgIdx(
-        (currentImgIdx - 1 + allImages.length) % allImages.length,
-      );
-    }
-  };
 
   const titlesMap: Record<string, { subtitle: string; title: string }> = {
     cocina: {
@@ -110,13 +95,9 @@ export default function RecentProjects({
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
                   setSelectedProject(project);
-                  setCurrentImgIdx(0);
                 }
               }}
-              onClick={() => {
-                setSelectedProject(project);
-                setCurrentImgIdx(0);
-              }}
+              onClick={() => setSelectedProject(project)}
               className="group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A3728] rounded-md"
             >
               <div
@@ -146,7 +127,7 @@ export default function RecentProjects({
 
         <div className="mt-12 flex justify-center">
           <Link
-            href="/proyectos"
+            href={projectsLinkHref}
             className="group inline-flex items-center gap-3 rounded-md border border-zinc-400 dark:border-zinc-700 px-6 py-3 text-sm font-medium text-zinc-800 dark:text-zinc-200 transition-all duration-300 hover:border-[#4A3728] hover:bg-[#4A3728] hover:text-white"
           >
             Ver todos los proyectos
@@ -155,85 +136,12 @@ export default function RecentProjects({
         </div>
       </div>
 
-      <AnimatePresence>
-        {selectedProject && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-100 bg-black/95 backdrop-blur-xl flex items-center justify-center p-4"
-          >
-            <button
-              onClick={() => setSelectedProject(null)}
-              className="absolute top-8 right-8 text-white p-2 hover:text-[#4A3728] transition-all z-110 bg-zinc-800/50 rounded-full"
-              aria-label="Cerrar galería"
-            >
-              <Close className="w-5 h-5" />
-            </button>
-
-            <div className="relative w-full max-w-5xl flex flex-col items-center">
-              <div className="relative w-full flex items-center justify-center">
-                {allImages.length > 1 && (
-                  <>
-                    <button
-                      onClick={prevImg}
-                      aria-label="Anterior"
-                      className="absolute left-2 md:-left-12 text-white p-3 bg-zinc-800/40 hover:bg-zinc-800 rounded-full hover:text-[#4A3728] transition-colors z-10"
-                    >
-                      <ChevronLeft className="w-6 h-6" />
-                    </button>
-                    <button
-                      onClick={nextImg}
-                      aria-label="Siguiente"
-                      className="absolute right-2 md:-right-12 text-white p-3 bg-zinc-800/40 hover:bg-zinc-800 rounded-full hover:text-[#4A3728] transition-colors z-10"
-                    >
-                      <ChevronRight className="w-6 h-6" />
-                    </button>
-                  </>
-                )}
-                <div
-                  className="relative flex items-center justify-center max-h-[75vh]"
-                  onContextMenu={(e) => e.preventDefault()}
-                >
-                  <motion.img
-                    key={currentImgIdx}
-                    initial={{ opacity: 0, x: 50 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    src={allImages[currentImgIdx]}
-                    alt={selectedProject.title}
-                    className="max-h-[75vh] object-contain rounded-xl shadow-2xl select-none"
-                    draggable={false}
-                  />
-
-                  <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none overflow-hidden rounded-xl opacity-90">
-                    <div className="relative w-16 h-16 md:w-24 md:h-24 mb-1">
-                      <Image
-                        src="/assets/images/logoA1.webp"
-                        alt="Watermark Muebles Maldonado"
-                        fill
-                        unoptimized
-                        className="object-contain drop-shadow-md"
-                        draggable={false}
-                      />
-                    </div>
-                    <div className="text-white font-semibold text-xs md:text-sm tracking-wide drop-shadow-md">
-                      +593 95 950 4842
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-6 text-center">
-                <h4 className="text-white font-semibold uppercase tracking-wider text-base">
-                  {selectedProject.title}
-                </h4>
-                <p className="text-zinc-400 text-xs uppercase  mt-1">
-                  Imagen {currentImgIdx + 1} de {allImages.length}
-                </p>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ProjectLightbox
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+        projectsList={categoryProjects}
+        onSelectProject={setSelectedProject}
+      />
     </section>
   );
 }

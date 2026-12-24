@@ -4,10 +4,7 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import { proyectos, Proyecto } from "@/utils/proyectos";
 import { Plus } from "@/utils/icons/actions";
-import { Close } from "@/utils/icons/layout";
-import { ChevronLeft, ChevronRight } from "@/utils/icons/navigation";
-import { Whatsapp } from "@/utils/icons/social";
-import { motion, AnimatePresence } from "framer-motion";
+import { ProjectLightbox } from "@/components/projects/ProjectLightbox";
 
 interface RealProjectsGalleryProps {
   category?: string | null;
@@ -21,7 +18,6 @@ export function RealProjectsGallery({
   productName = "este mueble",
 }: RealProjectsGalleryProps) {
   const [selectedProject, setSelectedProject] = useState<Proyecto | null>(null);
-  const [currentImgIdx, setCurrentImgIdx] = useState(0);
 
   const matchedProjects = useMemo(() => {
     const normCat = (category || "").toLowerCase();
@@ -30,7 +26,6 @@ export function RealProjectsGallery({
     return proyectos
       .filter((p) => {
         const pCat = p.category.toLowerCase();
-        const pTitle = p.title.toLowerCase();
 
         if (
           normCat.includes("dormitorio") ||
@@ -64,13 +59,9 @@ export function RealProjectsGallery({
 
   if (matchedProjects.length === 0) return null;
 
-  const allImages = selectedProject
-    ? Array.from(new Set([selectedProject.mainImg, ...selectedProject.gallery]))
-    : [];
-
-  const handleConsultProject = (projectTitle: string) => {
+  const handleConsultProject = (proj: Proyecto) => {
     const origin = typeof window !== "undefined" ? window.location.href : "";
-    const message = `👋 ¡Hola Muebles Maldonado! Estaba viendo "${productName}" y me encantó el proyecto real terminado: "${projectTitle}". ¿Podrían darme más información sobre costo de fabricación e instalación similar para mi hogar? Enlace: ${origin}`;
+    const message = `👋 ¡Hola Muebles Maldonado! Estaba viendo "${productName}" y me encantó el proyecto real terminado: "${proj.title}". ¿Podrían darme más información sobre costo de fabricación e instalación similar para mi hogar? Enlace: ${origin}`;
     window.open(
       `https://wa.me/593959504842?text=${encodeURIComponent(message)}`,
       "_blank",
@@ -104,13 +95,9 @@ export function RealProjectsGallery({
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 setSelectedProject(proj);
-                setCurrentImgIdx(0);
               }
             }}
-            onClick={() => {
-              setSelectedProject(proj);
-              setCurrentImgIdx(0);
-            }}
+            onClick={() => setSelectedProject(proj)}
             className="group cursor-pointer rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex flex-col transition-all duration-300 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#634E3A]"
           >
             <div className="relative aspect-square w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800">
@@ -139,90 +126,14 @@ export function RealProjectsGallery({
         ))}
       </div>
 
-      <AnimatePresence>
-        {selectedProject && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
-            onClick={() => setSelectedProject(null)}
-          >
-            <button
-              onClick={() => setSelectedProject(null)}
-              className="absolute top-6 right-6 text-white p-2.5 rounded-full bg-white/10 hover:bg-white/20 transition-all z-10"
-              aria-label="Cerrar modal"
-            >
-              <Close className="w-5 h-5" />
-            </button>
-
-            <div
-              className="relative w-full max-w-4xl flex flex-col items-center"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="relative w-full flex items-center justify-center">
-                {allImages.length > 1 && (
-                  <>
-                    <button
-                      onClick={() =>
-                        setCurrentImgIdx(
-                          (currentImgIdx - 1 + allImages.length) %
-                            allImages.length,
-                        )
-                      }
-                      className="absolute left-2 text-white p-3 rounded-full bg-black/50 hover:bg-black/80 transition-all z-10"
-                      aria-label="Anterior"
-                    >
-                      <ChevronLeft className="w-6 h-6" />
-                    </button>
-                    <button
-                      onClick={() =>
-                        setCurrentImgIdx((currentImgIdx + 1) % allImages.length)
-                      }
-                      className="absolute right-2 text-white p-3 rounded-full bg-black/50 hover:bg-black/80 transition-all z-10"
-                      aria-label="Siguiente"
-                    >
-                      <ChevronRight className="w-6 h-6" />
-                    </button>
-                  </>
-                )}
-
-                <div className="relative max-h-[70vh] flex items-center justify-center">
-                  <motion.img
-                    key={currentImgIdx}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    src={allImages[currentImgIdx]}
-                    alt={selectedProject.title}
-                    className="max-h-[70vh] object-contain rounded-xl shadow-2xl"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-4 text-center space-y-2">
-                <h4 className="text-white font-bold text-base sm:text-lg">
-                  {selectedProject.title}
-                </h4>
-                <p className="text-zinc-400 text-xs">
-                  Foto {currentImgIdx + 1} de {allImages.length} • Proyecto
-                  entregado por Muebles Maldonado
-                </p>
-
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={() => handleConsultProject(selectedProject.title)}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#166534] hover:bg-[#14532d] text-white text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-md active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
-                  >
-                    <Whatsapp className="w-4 h-4 text-white" />
-                    <span>Cotizar este diseño por WhatsApp</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ProjectLightbox
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+        projectsList={matchedProjects}
+        onSelectProject={setSelectedProject}
+        onQuote={handleConsultProject}
+        quoteLabel="Cotizar este diseño"
+      />
     </section>
   );
 }
