@@ -178,7 +178,7 @@ const Navbar = () => {
         }`}
       >
         <div
-          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center gap-4 sm:gap-6 transition-all duration-300 ${
+          className={`max-w-360 mx-auto px-4 sm:px-6 flex justify-between items-center gap-2 sm:gap-6 transition-all duration-300 ${
             isScrolled ? "py-1.5 sm:py-2" : "py-2.5 sm:py-3"
           }`}
         >
@@ -188,7 +188,7 @@ const Navbar = () => {
             aria-label="Muebles Maldonado - Ir al inicio"
             suppressHydrationWarning
           >
-            <div className="relative w-32 sm:w-36 md:w-40 h-9 sm:h-10 md:h-[45px] aspect-[400/113] transition-transform duration-300 group-hover:scale-102">
+            <div className="relative w-28 min-[400px]:w-32 sm:w-36 md:w-40 h-8 min-[400px]:h-9 sm:h-10 md:h-[45px] aspect-[400/113] transition-transform duration-300 group-hover:scale-102">
               {showSolidNavbar ? (
                 <>
                   <Image
@@ -197,7 +197,6 @@ const Navbar = () => {
                     fill
                     unoptimized
                     className="object-contain dark:hidden"
-                    priority
                     sizes="160px"
                   />
                   <Image
@@ -206,7 +205,6 @@ const Navbar = () => {
                     fill
                     unoptimized
                     className="object-contain hidden dark:block"
-                    priority
                     sizes="160px"
                   />
                 </>
@@ -217,7 +215,6 @@ const Navbar = () => {
                   fill
                   unoptimized
                   className="object-contain"
-                  priority
                   sizes="160px"
                 />
               )}
@@ -228,7 +225,7 @@ const Navbar = () => {
             <SearchBar showSolidNavbar={showSolidNavbar} />
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setIsMobileSearchOpen((prev) => !prev)}
@@ -267,7 +264,7 @@ const Navbar = () => {
 
             <button
               onClick={() => setFavoritesOpen(true)}
-              className={`hidden sm:flex p-2 rounded-full relative group transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A3728] dark:focus-visible:ring-white ${
+              className={`flex p-1.5 sm:p-2 rounded-full relative group transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A3728] dark:focus-visible:ring-white ${
                 !showSolidNavbar
                   ? "text-white hover:bg-white/15"
                   : "text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/10 hover:text-zinc-950 dark:hover:text-white"

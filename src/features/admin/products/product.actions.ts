@@ -2,6 +2,11 @@
 
 import { uploadImage, deleteImage } from "@/lib/cloudinary";
 import prisma from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
+import { ProductFormValues } from "./product.schema";
+
+type DimensionInput = ProductFormValues["variantConfig"]["dimensions"][number];
+type ProductImageInput = ProductFormValues["images"][number];
 import { revalidatePath } from "next/cache";
 import { slugify } from "@/utils/slug_url";
 import { getServerSession } from "next-auth";
@@ -51,22 +56,6 @@ function skuPart(value: string | number | null | undefined): string {
     .replace(/[^A-Z0-9.-]/g, "");
 }
 
-function colorSkuPart(color: string | null | undefined): string {
-  if (!color) return "GEN";
-
-  const normalized = color
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, "");
-
-  if (normalized.length <= 3) {
-    return normalized;
-  }
-
-  return normalized.substring(0, 3);
-}
-
 function createSizeLabel(width: number, height: number, depth: number): string {
   return `${width} × ${height} × ${depth} cm`;
 }
@@ -74,7 +63,7 @@ function createSizeLabel(width: number, height: number, depth: number): string {
 function generateVariants(
   productName: string,
   productSku: string,
-  dimensions: any[],
+  dimensions: DimensionInput[],
   colors: string[],
   productPrice: number,
   productMaterials: string[] = [],
@@ -92,16 +81,12 @@ function generateVariants(
     const depth = Number(dimension.depth);
 
     const thickness =
-      dimension.thickness === null ||
-      dimension.thickness === undefined ||
-      dimension.thickness === ""
+      dimension.thickness === null || dimension.thickness === undefined
         ? null
         : Number(dimension.thickness);
 
     const price =
-      dimension.price === null ||
-      dimension.price === undefined ||
-      dimension.price === ""
+      dimension.price === null || dimension.price === undefined
         ? productPrice
         : Number(dimension.price);
 
@@ -144,15 +129,15 @@ export async function uploadProductImage(
       url: res.url,
       publicId: res.publicId,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     return {
       success: false,
-      error: error.message,
+      error: error instanceof Error ? error.message : "Error al subir imagen",
     };
   }
 }
 
-export async function createFullProduct(data: any) {
+export async function createFullProduct(data: ProductFormValues) {
   try {
     await verifyAdminSession();
     const normalizedSubcategory = data.subcategory
@@ -218,7 +203,7 @@ export async function createFullProduct(data: any) {
 
         images: {
           create: Array.isArray(data.images)
-            ? data.images.map((img: any) => ({
+            ? data.images.map((img: ProductImageInput) => ({
                 url: img.url,
                 publicId: img.publicId,
                 color: img.color || null,
@@ -266,17 +251,17 @@ export async function createFullProduct(data: any) {
       success: true,
       product,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Create Product Error:", error);
 
     return {
       success: false,
-      error: error.message,
+      error: error instanceof Error ? error.message : "Error al crear producto",
     };
   }
 }
 
-export async function updateFullProduct(id: string, data: any) {
+export async function updateFullProduct(id: string, data: ProductFormValues) {
   try {
     await verifyAdminSession();
     const normalizedSubcategory = data.subcategory
@@ -355,7 +340,7 @@ export async function updateFullProduct(id: string, data: any) {
 
       if (Array.isArray(data.images) && data.images.length > 0) {
         await tx.productImage.createMany({
-          data: data.images.map((img: any) => ({
+          data: data.images.map((img: ProductImageInput) => ({
             productId: id,
             url: img.url,
             publicId: img.publicId,
@@ -516,12 +501,12 @@ export async function updateFullProduct(id: string, data: any) {
     return {
       success: true,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Update Product Error:", error);
 
     return {
       success: false,
-      error: error.message,
+      error: error instanceof Error ? error.message : "Error al actualizar producto",
     };
   }
 }
@@ -605,12 +590,12 @@ export async function deleteFullProduct(productId: string) {
     return {
       success: true,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Delete Product Error:", error);
 
     return {
       success: false,
-      error: error.message,
+      error: error instanceof Error ? error.message : "Error al eliminar producto",
     };
   }
 }
@@ -626,8 +611,11 @@ export async function activateAllProducts() {
     revalidatePath("/admin/products");
     revalidatePath("/");
     return { success: true, count: result.count };
-  } catch (error: any) {
-    return { success: false, error: error.message };
+  } catch (error: unknown) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Error al activar productos",
+    };
   }
 }
 
@@ -642,8 +630,11 @@ export async function toggleProductStatus(id: string, isActive: boolean) {
     revalidatePath("/admin/products");
     revalidatePath("/");
     return { success: true };
-  } catch (error: any) {
-    return { success: false, error: error.message };
+  } catch (error: unknown) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Error al cambiar estado",
+    };
   }
 }
 
@@ -656,7 +647,7 @@ export async function getProductsPaginated(
 ) {
   "use server";
   try {
-    const whereClause: any = {};
+    const whereClause: Prisma.ProductWhereInput = {};
 
     if (query && query.trim() !== "") {
       whereClause.OR = [
@@ -687,7 +678,10 @@ export async function getProductsPaginated(
     const paginatedProducts = hasMore ? products.slice(0, take) : products;
 
     return { success: true, products: paginatedProducts, hasMore };
-  } catch (error: any) {
-    return { success: false, error: error.message };
+  } catch (error: unknown) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Error al obtener productos",
+    };
   }
 }

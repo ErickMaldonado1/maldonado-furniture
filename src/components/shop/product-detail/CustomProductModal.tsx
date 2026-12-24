@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { XMark } from "@/utils/icons/actions";
 import { Whatsapp } from "@/utils/icons/social";
-import { CheckBadge } from "@/utils/icons/layout";
 import { useCartStore } from "@/store/cart-store";
 import { ShoppingBag, Ruler, AlertCircle, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -36,6 +36,7 @@ const LIMITS = {
 
 const NAME_REGEX = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s'.-]{3,60}$/;
 const CITY_REGEX = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s,.-]{3,60}$/;
+const emptySubscribe = () => () => { };
 
 export function CustomProductModal({
   isOpen,
@@ -57,6 +58,8 @@ export function CustomProductModal({
   const [finish, setFinish] = useState(
     product?.color || "Melamina Roble / Pelikano",
   );
+  const [boardType, setBoardType] = useState<"standard" | "rh">("standard");
+  const [softClose, setSoftClose] = useState(false);
   const [budget, setBudget] = useState("");
   const [notes, setNotes] = useState("");
   const [clientName, setClientName] = useState("");
@@ -67,8 +70,17 @@ export function CustomProductModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { addToCart } = useCartStore();
+  const isMounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
-  useEffect(() => {
+  const productSyncKey = `${product?.id ?? ""}-${product?.variantId ?? ""}-${product?.color ?? ""}`;
+  const [prevProductKey, setPrevProductKey] = useState(productSyncKey);
+
+  if (prevProductKey !== productSyncKey) {
+    setPrevProductKey(productSyncKey);
     if (product) {
       setFurnitureType(product.name || "Mueble a Medida");
       if (product.dimensions?.width)
@@ -79,7 +91,7 @@ export function CustomProductModal({
         setCustomDepth(String(product.dimensions.depth));
       if (product.color) setFinish(product.color);
     }
-  }, [product]);
+  }
 
   useEffect(() => {
     if (!isOpen) return;
@@ -163,6 +175,64 @@ export function CustomProductModal({
     return Object.keys(newErrors).length === 0;
   };
 
+  const quoteEstimate = useMemo(() => {
+    const basePrice = Number(product?.finalPrice || product?.price || 0);
+    const baseW = product?.dimensions?.width || 160;
+    const baseH = product?.dimensions?.height || 80;
+    const baseD = product?.dimensions?.depth || 50;
+
+    const w = parseFloat(customWidth);
+    const h = parseFloat(customHeight);
+    const d = parseFloat(customDepth);
+
+    const validW = !isNaN(w) && w > 0 ? w : baseW;
+    const validH = !isNaN(h) && h > 0 ? h : baseH;
+    const validD = !isNaN(d) && d > 0 ? d : baseD;
+
+    const frontRatio = (validW * validH) / (baseW * baseH);
+    const depthRatio = validD / baseD;
+    const rawScale = 0.75 * frontRatio + 0.25 * depthRatio;
+    const sizeScale = Math.min(4.0, Math.max(0.75, rawScale));
+
+    const materialMult = boardType === "rh" ? 1.15 : 1.0;
+    const hardwareMult = softClose ? 1.08 : 1.0;
+
+    const estimatedPrice =
+      basePrice > 0
+        ? Math.round(basePrice * sizeScale * materialMult * hardwareMult)
+        : 0;
+    const minRange = Math.round(estimatedPrice * 0.95);
+    const maxRange = Math.round(estimatedPrice * 1.05);
+    const deltaPercent =
+      basePrice > 0
+        ? Math.round(((estimatedPrice - basePrice) / basePrice) * 100)
+        : 0;
+    const leadTime =
+      boardType === "rh" || sizeScale > 1.3
+        ? "10–14 días hábiles"
+        : "8–12 días hábiles";
+
+    return {
+      basePrice,
+      estimatedPrice,
+      minRange,
+      maxRange,
+      deltaPercent,
+      leadTime,
+    };
+  }, [
+    product?.finalPrice,
+    product?.price,
+    product?.dimensions?.width,
+    product?.dimensions?.height,
+    product?.dimensions?.depth,
+    customWidth,
+    customHeight,
+    customDepth,
+    boardType,
+    softClose,
+  ]);
+
   const handleAddToCartCustom = (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateAll()) return;
@@ -171,18 +241,29 @@ export function CustomProductModal({
     try {
       const customKey = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       const customDimsText = `${customWidth} × ${customHeight} × ${customDepth} cm`;
+      const boardLabel =
+        boardType === "rh"
+          ? "Melamina RH (Resistente a Humedad)"
+          : "Melamina Estándar (Pelikano/Masisa/Edimca)";
+      const estimatedRangeText =
+        quoteEstimate.estimatedPrice > 0
+          ? `$${quoteEstimate.minRange} - $${quoteEstimate.maxRange} USD`
+          : "Por cotizar";
 
       addToCart({
         id: product.id || "custom-product",
         name: `${furnitureType} (Personalizado a Medida)`,
-        price: product.finalPrice || product.price || 0,
+        price:
+          quoteEstimate.estimatedPrice > 0
+            ? quoteEstimate.estimatedPrice
+            : product.finalPrice || product.price || 0,
         quantity: 1,
         image: product.image || "/icons/placeholder.png",
         variantId: product.variantId || "custom",
         sku: product.sku ? `${product.sku}-CUSTOM` : "MEDIDA-001",
         variantName: finish || "A Medida",
         dimensions: customDimsText,
-        materials: product.materials?.join(", ") || "Melamina alta resistencia",
+        materials: `${boardLabel}${softClose ? " + Herrajes Cierre Lento" : ""}`,
         category: product.category,
         subcategory: product.subcategory,
         customKey: customKey,
@@ -192,6 +273,9 @@ export function CustomProductModal({
           customHeight: parseFloat(customHeight),
           customDepth: parseFloat(customDepth),
           finish: finish.trim(),
+          boardType: boardLabel,
+          softClose,
+          estimatedRange: estimatedRangeText,
           notes: notes.trim(),
           clientName: clientName.trim(),
           clientCity: clientCity.trim(),
@@ -215,6 +299,15 @@ export function CustomProductModal({
     setIsSubmitting(true);
     const phone = "593959504842";
 
+    const boardLabel =
+      boardType === "rh"
+        ? "Melamina RH (Resistente a Humedad)"
+        : "Melamina Estándar (Pelikano / Masisa / Edimca)";
+    const estimateLine =
+      quoteEstimate.estimatedPrice > 0
+        ? `$${quoteEstimate.minRange} - $${quoteEstimate.maxRange} USD (Ref. web)`
+        : "A cotizar";
+
     const message = `Hola Muebles Maldonado, deseo solicitar una cotizacion de MUEBLE A MEDIDA:
 
 *Mueble / Referencia:* ${furnitureType}
@@ -222,12 +315,15 @@ ${product?.sku ? `*Codigo Ref:* ${product.sku}\n` : ""}*Medidas Deseadas (cm):*
   - Ancho: ${customWidth} cm
   - Alto: ${customHeight} cm
   - Fondo: ${customDepth} cm
+*Tablero:* ${boardLabel}
+*Herrajes Cierre Lento:* ${softClose ? "Sí (+8%)" : "Estándar"}
 *Acabado / Color Melamina:* ${finish}
+*Estimado Web:* ${estimateLine}
 *Presupuesto Estimado:* ${budget.trim() ? `$${budget.trim()}` : "A convenir"}
 *Sector / Ciudad:* ${clientCity.trim()}
 *Nombre de Contacto:* ${clientName.trim()}
 ${notes.trim() ? `*Detalles Especiales:* ${notes.trim()}\n` : ""}
-Podrian confirmarme la cotizacion preliminar y tiempo de fabricacion e instalacion en Quito?`;
+Podrian confirmarme la cotizacion final y tiempo de fabricacion e instalacion en Quito?`;
 
     window.open(
       `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
@@ -237,10 +333,18 @@ Podrian confirmarme la cotizacion preliminar y tiempo de fabricacion e instalaci
     onClose();
   };
 
-  return (
+  if (!isMounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[100] overflow-y-auto">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="custom-modal-title"
+          style={{ zIndex: 9999 }}
+          className="fixed inset-0 z-[9999] isolate overflow-y-auto"
+        >
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -249,19 +353,22 @@ Podrian confirmarme la cotizacion preliminar y tiempo de fabricacion e instalaci
             className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
           />
 
-          <div className="min-h-full flex items-center justify-center p-3 sm:p-4 pt-20 sm:pt-24 pb-8 relative z-10">
+          <div
+            onClick={onClose}
+            className="min-h-full flex items-center justify-center p-3 sm:p-6 relative z-10"
+          >
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               transition={{ type: "spring", duration: 0.35, bounce: 0 }}
-              className="relative w-full max-w-xl max-h-[calc(100vh-6rem)] overflow-y-auto bg-white dark:bg-[#121212] rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-5 sm:p-7 custom-scrollbar"
+              className="relative w-full max-w-xl max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto bg-white dark:bg-[#121212] rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-5 sm:p-7 custom-scrollbar"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
                 onClick={onClose}
-                className="absolute top-4 right-4 p-2 rounded-full text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A3728]"
+                className="absolute top-4 right-4 p-2 rounded-full text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A3728] cursor-pointer"
                 aria-label="Cerrar ventana de personalización"
               >
                 <XMark className="w-5 h-5" />
@@ -269,10 +376,13 @@ Podrian confirmarme la cotizacion preliminar y tiempo de fabricacion e instalaci
 
               <div className="mb-5 pr-8">
                 <span className="label-premium text-[#634E3A] dark:text-[#D4B896] block mb-1">
-                  Fabricación Personalizada · Taller Maldonado
+                  Fabricación Personalizada · Muebles Maldonado
                 </span>
-                <h3 className="text-xl sm:text-2xl font-medium text-zinc-900 dark:text-white leading-snug">
-                  Personalizar este Mueble a Medida
+                <h3
+                  id="custom-modal-title"
+                  className="text-xl sm:text-2xl font-medium text-zinc-900 dark:text-white leading-snug"
+                >
+                  Personalizar Mueble a Medida
                 </h3>
                 <p className="text-xs sm:text-sm font-normal text-zinc-600 dark:text-zinc-300 mt-1">
                   Ajustamos medidas, distribución y tableros de melamina
@@ -331,11 +441,10 @@ Podrian confirmarme la cotizacion preliminar y tiempo de fabricacion e instalaci
                             if (errors.width)
                               setErrors((prev) => ({ ...prev, width: "" }));
                           }}
-                          className={`w-full px-3 py-2 pr-10 rounded-xl border ${
-                            errors.width
-                              ? "border-red-500 focus:border-red-500"
-                              : "border-zinc-400 dark:border-zinc-600 focus:border-[#4A3728] dark:focus:border-[#D4B896]"
-                          } bg-zinc-50 dark:bg-zinc-900/60 text-xs font-medium text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-[#4A3728] dark:focus:ring-[#D4B896]`}
+                          className={`w-full px-3 py-2 pr-10 rounded-xl border ${errors.width
+                            ? "border-red-500 focus:border-red-500"
+                            : "border-zinc-400 dark:border-zinc-600 focus:border-[#4A3728] dark:focus:border-[#D4B896]"
+                            } bg-zinc-50 dark:bg-zinc-900/60 text-xs font-medium text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-[#4A3728] dark:focus:ring-[#D4B896]`}
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-zinc-600 dark:text-zinc-400 pointer-events-none" aria-hidden="true">
                           cm
@@ -369,11 +478,10 @@ Podrian confirmarme la cotizacion preliminar y tiempo de fabricacion e instalaci
                             if (errors.height)
                               setErrors((prev) => ({ ...prev, height: "" }));
                           }}
-                          className={`w-full px-3 py-2 pr-10 rounded-xl border ${
-                            errors.height
-                              ? "border-red-500 focus:border-red-500"
-                              : "border-zinc-400 dark:border-zinc-600 focus:border-[#4A3728] dark:focus:border-[#D4B896]"
-                          } bg-zinc-50 dark:bg-zinc-900/60 text-xs font-medium text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-[#4A3728] dark:focus:ring-[#D4B896]`}
+                          className={`w-full px-3 py-2 pr-10 rounded-xl border ${errors.height
+                            ? "border-red-500 focus:border-red-500"
+                            : "border-zinc-400 dark:border-zinc-600 focus:border-[#4A3728] dark:focus:border-[#D4B896]"
+                            } bg-zinc-50 dark:bg-zinc-900/60 text-xs font-medium text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-[#4A3728] dark:focus:ring-[#D4B896]`}
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-zinc-600 dark:text-zinc-400 pointer-events-none" aria-hidden="true">
                           cm
@@ -407,11 +515,10 @@ Podrian confirmarme la cotizacion preliminar y tiempo de fabricacion e instalaci
                             if (errors.depth)
                               setErrors((prev) => ({ ...prev, depth: "" }));
                           }}
-                          className={`w-full px-3 py-2 pr-10 rounded-xl border ${
-                            errors.depth
-                              ? "border-red-500 focus:border-red-500"
-                              : "border-zinc-400 dark:border-zinc-600 focus:border-[#4A3728] dark:focus:border-[#D4B896]"
-                          } bg-zinc-50 dark:bg-zinc-900/60 text-xs font-medium text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-[#4A3728] dark:focus:ring-[#D4B896]`}
+                          className={`w-full px-3 py-2 pr-10 rounded-xl border ${errors.depth
+                            ? "border-red-500 focus:border-red-500"
+                            : "border-zinc-400 dark:border-zinc-600 focus:border-[#4A3728] dark:focus:border-[#D4B896]"
+                            } bg-zinc-50 dark:bg-zinc-900/60 text-xs font-medium text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-[#4A3728] dark:focus:ring-[#D4B896]`}
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-zinc-600 dark:text-zinc-400 pointer-events-none" aria-hidden="true">
                           cm
@@ -446,11 +553,10 @@ Podrian confirmarme la cotizacion preliminar y tiempo de fabricacion e instalaci
                         if (errors.finish)
                           setErrors((prev) => ({ ...prev, finish: "" }));
                       }}
-                      className={`w-full px-3 py-2 rounded-xl border ${
-                        errors.finish
-                          ? "border-red-500 focus:border-red-500"
-                          : "border-zinc-400 dark:border-zinc-600 focus:border-[#4A3728] dark:focus:border-[#D4B896]"
-                      } bg-zinc-50 dark:bg-zinc-900/60 text-xs font-medium text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-[#4A3728] dark:focus:ring-[#D4B896]`}
+                      className={`w-full px-3 py-2 rounded-xl border ${errors.finish
+                        ? "border-red-500 focus:border-red-500"
+                        : "border-zinc-400 dark:border-zinc-600 focus:border-[#4A3728] dark:focus:border-[#D4B896]"
+                        } bg-zinc-50 dark:bg-zinc-900/60 text-xs font-medium text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-[#4A3728] dark:focus:ring-[#D4B896]`}
                     />
                     {errors.finish && (
                       <p className="text-xs text-red-500 mt-1 flex items-center gap-1 font-medium">
@@ -481,6 +587,114 @@ Podrian confirmarme la cotizacion preliminar y tiempo de fabricacion e instalaci
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
+                    <span className="block label-premium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                      Especificación de Tablero
+                    </span>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setBoardType("standard")}
+                        aria-pressed={boardType === "standard"}
+                        className={`px-2.5 py-2 rounded-xl border text-left transition-all cursor-pointer ${
+                          boardType === "standard"
+                            ? "border-[#4A3728] dark:border-[#D4B896] bg-[#FAF7F2] dark:bg-zinc-800/90 text-zinc-900 dark:text-white ring-1 ring-[#4A3728] dark:ring-[#D4B896]"
+                            : "border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 text-zinc-600 dark:text-zinc-400 hover:border-zinc-400"
+                        }`}
+                      >
+                        <span className="block text-xs font-semibold">
+                          Estándar
+                        </span>
+                        <span className="block text-[10px] opacity-80">
+                          Pelikano / Masisa
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setBoardType("rh")}
+                        aria-pressed={boardType === "rh"}
+                        className={`px-2.5 py-2 rounded-xl border text-left transition-all cursor-pointer ${
+                          boardType === "rh"
+                            ? "border-[#4A3728] dark:border-[#D4B896] bg-[#FAF7F2] dark:bg-zinc-800/90 text-zinc-900 dark:text-white ring-1 ring-[#4A3728] dark:ring-[#D4B896]"
+                            : "border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 text-zinc-600 dark:text-zinc-400 hover:border-zinc-400"
+                        }`}
+                      >
+                        <span className="block text-xs font-semibold">
+                          Melamina RH
+                        </span>
+                        <span className="block text-[10px] opacity-80">
+                          Antihumedad (+15%)
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setSoftClose((prev) => !prev)}
+                      aria-pressed={softClose}
+                      className={`w-full px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2 text-left transition-all cursor-pointer ${
+                        softClose
+                          ? "border-[#4A3728] dark:border-[#D4B896] bg-[#FAF7F2] dark:bg-zinc-800/90 ring-1 ring-[#4A3728] dark:ring-[#D4B896]"
+                          : "border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 hover:border-zinc-400"
+                      }`}
+                    >
+                      <div>
+                        <span className="block text-xs font-semibold text-zinc-900 dark:text-white">
+                          Herrajes Cierre Lento
+                        </span>
+                        <span className="block text-[10px] text-zinc-500 dark:text-zinc-400">
+                          Bisagras y rieles silenciosos (+8%)
+                        </span>
+                      </div>
+                      <span
+                        className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                          softClose
+                            ? "bg-[#4A3728] dark:bg-[#D4B896] border-[#4A3728] dark:border-[#D4B896] text-white dark:text-zinc-950"
+                            : "border-zinc-400 dark:border-zinc-600"
+                        }`}
+                        aria-hidden="true"
+                      >
+                        {softClose && <span className="text-[10px] font-bold">✓</span>}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {quoteEstimate.estimatedPrice > 0 && (
+                  <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#FAF7F2] to-white dark:from-zinc-900 dark:to-zinc-900/70 border border-[#8B735B]/35 shadow-2xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#634E3A] dark:text-[#D4B896] block">
+                          Estimado Inteligente en Tiempo Real
+                        </span>
+                        <div className="flex items-baseline gap-2 mt-0.5 tabular-nums">
+                          <span className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white">
+                            ${quoteEstimate.minRange.toLocaleString("es-EC")} – $
+                            {quoteEstimate.maxRange.toLocaleString("es-EC")} USD
+                          </span>
+                          {quoteEstimate.deltaPercent !== 0 && (
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#4A3728]/10 dark:bg-[#D4B896]/15 text-[#4A3728] dark:text-[#D4B896]">
+                              {quoteEstimate.deltaPercent > 0 ? "+" : ""}
+                              {quoteEstimate.deltaPercent}% vs base
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="text-left sm:text-right">
+                        <span className="text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
+                          Fabricación estimada
+                        </span>
+                        <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                          {quoteEstimate.leadTime}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
                     <label
                       htmlFor="modal-nombre"
                       className="block label-premium text-zinc-700 dark:text-zinc-300 mb-1"
@@ -498,11 +712,10 @@ Podrian confirmarme la cotizacion preliminar y tiempo de fabricacion e instalaci
                         if (errors.name)
                           setErrors((prev) => ({ ...prev, name: "" }));
                       }}
-                      className={`w-full px-3 py-2 rounded-xl border ${
-                        errors.name
-                          ? "border-red-500 focus:border-red-500"
-                          : "border-zinc-400 dark:border-zinc-600 focus:border-[#4A3728] dark:focus:border-[#D4B896]"
-                      } bg-zinc-50 dark:bg-zinc-900/60 text-xs font-medium text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-[#4A3728] dark:focus:ring-[#D4B896]`}
+                      className={`w-full px-3 py-2 rounded-xl border ${errors.name
+                        ? "border-red-500 focus:border-red-500"
+                        : "border-zinc-400 dark:border-zinc-600 focus:border-[#4A3728] dark:focus:border-[#D4B896]"
+                        } bg-zinc-50 dark:bg-zinc-900/60 text-xs font-medium text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-[#4A3728] dark:focus:ring-[#D4B896]`}
                     />
                     {errors.name && (
                       <p className="text-xs text-red-500 mt-1 flex items-center gap-1 font-medium">
@@ -530,11 +743,10 @@ Podrian confirmarme la cotizacion preliminar y tiempo de fabricacion e instalaci
                         if (errors.city)
                           setErrors((prev) => ({ ...prev, city: "" }));
                       }}
-                      className={`w-full px-3 py-2 rounded-xl border ${
-                        errors.city
-                          ? "border-red-500 focus:border-red-500"
-                          : "border-zinc-400 dark:border-zinc-600 focus:border-[#4A3728] dark:focus:border-[#D4B896]"
-                      } bg-zinc-50 dark:bg-zinc-900/60 text-xs font-medium text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-[#4A3728] dark:focus:ring-[#D4B896]`}
+                      className={`w-full px-3 py-2 rounded-xl border ${errors.city
+                        ? "border-red-500 focus:border-red-500"
+                        : "border-zinc-400 dark:border-zinc-600 focus:border-[#4A3728] dark:focus:border-[#D4B896]"
+                        } bg-zinc-50 dark:bg-zinc-900/60 text-xs font-medium text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-[#4A3728] dark:focus:ring-[#D4B896]`}
                     />
                     {errors.city && (
                       <p className="text-xs text-red-500 mt-1 flex items-center gap-1 font-medium">
@@ -568,7 +780,7 @@ Podrian confirmarme la cotizacion preliminar y tiempo de fabricacion e instalaci
                   <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                   <span className="text-xs leading-relaxed">
                     <strong className="text-zinc-900 dark:text-white">
-                      Garantía Maldonado:
+                      Garantía de Muebles Maldonado:
                     </strong>{" "}
                     El precio base referencial se conserva al añadir al carrito.
                     Un asesor técnico verificará las medidas finales con el
@@ -606,6 +818,7 @@ Podrian confirmarme la cotizacion preliminar y tiempo de fabricacion e instalaci
           </div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

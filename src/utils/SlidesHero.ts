@@ -12,14 +12,13 @@ export interface SlideData {
 export const slides: SlideData[] = [
   {
     id: 0,
-    title: "DISEÑAMOS ESPACIOS",
-    description: "Muebles a medida con diseño moderno y tableros de alta durabilidad para tu hogar.",
-    image:
-      "https://res.cloudinary.com/dwvruzkll/image/upload/v1792795094/banner1_xfmpwl.webp",
-    link: "/productos?discount=true",
-    tag: "Creamos soluciones",
-    categoryChip: "A Medida",
-    whatsappText: "Hola Muebles Maldonado, me gustaría cotizar un mueble a medida para mi hogar.",
+    title: "TENDENCIAS 2027",
+    description: "Diseño contemporáneo, texturas naturales y calidez en cada espacio. Descubre muebles a medida que transforman tu hogar.",
+    image: "https://res.cloudinary.com/dwvruzkll/image/upload/v1798134887/d1nbqpdtziim6vaijryi_wrpm7u.webp",
+    link: "/productos",
+    tag: "Diseño & Estilo",
+    categoryChip: "Colección 2027",
+    whatsappText: "Hola Muebles Maldonado, me interesa conocer sus diseños de muebles a medida y las nuevas tendencias 2027.",
   },
   {
     id: 1,
@@ -34,17 +33,6 @@ export const slides: SlideData[] = [
   },
   {
     id: 2,
-    title: "PELÍKANO 2026",
-    description: "Nueva Colección Tiempo de Sentir: texturas sincronizadas y calidez europea.",
-    image:
-      "https://res.cloudinary.com/dwvruzkll/image/upload/v1784327140/Fondo_Colores_Nueva_Coleccio%CC%81n_2025_-_Peli%CC%81kano_jqrtui.webp",
-    link: "/catalogo-colores?marca=pelikano",
-    tag: "Nuevos Colores & Texturas",
-    categoryChip: "Pelíkano",
-    whatsappText: "Hola Muebles Maldonado, me interesa ver el muestrario de la colección Pelíkano 2026.",
-  },
-  {
-    id: 3,
     title: "CLOSETS & VESTIDORES",
     description: "Distribución personalizada que une diseño, confort y máxima capacidad de almacenaje.",
     image:
@@ -55,7 +43,7 @@ export const slides: SlideData[] = [
     whatsappText: "Hola Muebles Maldonado, quisiera cotizar un clóset o walking clóset a medida.",
   },
   {
-    id: 4,
+    id: 3,
     title: "DORMITORIOS",
     description: "Camas lineales modernas con veladores flotantes y estructuras reforzadas.",
     image:
@@ -66,7 +54,7 @@ export const slides: SlideData[] = [
     whatsappText: "Hola Muebles Maldonado, me interesa cotizar una cama o mobiliario para dormitorio.",
   },
   {
-    id: 5,
+    id: 4,
     title: "CENTROS DE TV Y SALA",
     description: "Paneles flotantes, repisas lineales y acabados contemporáneos para tu sala.",
     image:
@@ -77,7 +65,7 @@ export const slides: SlideData[] = [
     whatsappText: "Hola Muebles Maldonado, quiero cotizar un centro de entretenimiento o panel de TV.",
   },
   {
-    id: 6,
+    id: 5,
     title: "OFICINA & HOME OFFICE",
     description: "Estaciones de trabajo, escritorios y libreros funcionales para tu productividad.",
     image:
@@ -88,14 +76,13 @@ export const slides: SlideData[] = [
     whatsappText: "Hola Muebles Maldonado, me interesa cotizar un escritorio o mobiliario de oficina.",
   },
   {
-    id: 7,
-    title: "EDIMCA 2026",
-    description: "Colección Momento: sincronía natural y resistencia superior en tableros decorativos.",
-    image:
-      "https://res.cloudinary.com/dwvruzkll/image/upload/v1784329076/momento-2026_exgddo.webp",
-    link: "/catalogo-colores?marca=edimca",
-    tag: "Sincronía Natural",
-    categoryChip: "Edimca",
-    whatsappText: "Hola Muebles Maldonado, me gustaría conocer la nueva colección Edimca 2026.",
+    id: 6,
+    title: "DISEÑO EN CADA DETALLE",
+    description: "Texturas que inspiran, acabados que distinguen y materiales de calidad para crear muebles únicos a tu medida.",
+    image: "https://res.cloudinary.com/dwvruzkll/image/upload/v1798135704/s0zn1yeidzwiagrgkm8q_bqacj1.webp",
+    link: "/catalogo-colores",
+    tag: "Materiales & Acabados",
+    categoryChip: "Calidad Premium",
+    whatsappText: "Hola Muebles Maldonado, me gustaría conocer sus materiales, colores y acabados para fabricar un mueble a medida.",
   },
 ];

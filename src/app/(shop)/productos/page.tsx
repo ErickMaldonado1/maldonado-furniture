@@ -1,9 +1,36 @@
+import { Metadata } from "next";
 import { ProductService } from "@/features/products/product.service";
 import ProductListingClient from "@/components/ProductListingClient";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { SearchX } from "lucide-react";
 import Link from "next/link";
 import ProductCard from "@/components/shop/product/ProductCard";
+import { ProductWithRelations } from "@/types/product-service";
+
+export const metadata: Metadata = {
+  title: "Catálogo de Muebles Modernos a Medida en Quito | Muebles Maldonado",
+  description:
+    "Explora nuestro catálogo completo de muebles en melamina Pelikano, Masisa y Edimca en Quito: camas lineales, clósets, muebles de TV, escritorios y cocinas con envío e instalación.",
+  keywords: [
+    "catálogo de muebles quito",
+    "comprar muebles en ecuador",
+    "muebles modernos a medida",
+    "muebles de melamina quito",
+    "ofertas muebles maldonado",
+  ],
+  alternates: {
+    canonical: "https://www.mueblesmaldonadoec.com/productos",
+  },
+  openGraph: {
+    title: "Catálogo de Muebles Modernos a Medida | Muebles Maldonado Quito",
+    description:
+      "Descubre camas, clósets, muebles de TV, escritorios y cocinas fabricados a medida en Quito y Valles.",
+    url: "https://www.mueblesmaldonadoec.com/productos",
+    siteName: "Muebles Maldonado",
+    locale: "es_EC",
+    type: "website",
+  },
+};
 
 export default async function SearchPage({
   searchParams,
@@ -20,24 +47,26 @@ export default async function SearchPage({
     products = products.filter((p) => (p.discount ?? 0) >= 10);
   }
 
-  let suggestions: any[] = [];
+  let suggestions: ProductWithRelations[] = [];
   if (products.length === 0) {
-    suggestions = await ProductService.getAll({
+    suggestions = (await ProductService.getAll({
       limit: 4,
-    });
+    })) as unknown as ProductWithRelations[];
   }
 
-  const serialize = (p: any) => ({
+  const serialize = (p: ProductWithRelations) => ({
     ...JSON.parse(JSON.stringify(p)),
     price: Number(p.price),
     category: p.category || "Sin Categoría",
     subcategory: p.subcategory || "",
-    color: p.variants[0]?.color || "",
-    material: p.variants[0]?.material || "",
+    color: p.variants?.[0]?.color || "",
+    material: p.variants?.[0]?.material || "",
     style: "",
   });
 
-  const serializedProducts = products.map(serialize);
+  const serializedProducts = products.map((p) =>
+    serialize(p as unknown as ProductWithRelations),
+  );
   const serializedSuggestions = suggestions.map(serialize);
 
   return (
@@ -102,16 +131,16 @@ export default async function SearchPage({
 
             {serializedSuggestions.length > 0 && (
               <section className="animate-in fade-in duration-1000 delay-300">
-                <div className="flex items-center justify-between mb-6 md:mb-10 border-b border-zinc-100 dark:border-zinc-800/50 pb-6">
+                <div className="flex items-center justify-between mb-5 border-b border-zinc-100 dark:border-zinc-800/50 pb-4">
                   <h2 className="text-2xl md:text-3xl lg:text-4xl font-medium text-zinc-900 dark:text-white leading-none">
                     Productos que te{" "}
-                    <span className="text-transparent bg-clip-text bg-linear-to-r from-[#4A3728] to-[#5D4037]">
+                    <span className="text-transparent bg-clip-text bg-linear-to-r from-[#4A3728] to-[#5D4037] dark:from-[#C4A482] dark:to-[#E0CCA7]">
                       podrían gustar
                     </span>
                   </h2>
                 </div>
 
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
                   {serializedSuggestions.map((product, i) => (
                     <ProductCard key={product.id} product={product} index={i} />
                   ))}

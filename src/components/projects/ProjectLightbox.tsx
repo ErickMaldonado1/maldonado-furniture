@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { ZoomIn, ZoomOut } from "lucide-react";
-import type { Proyecto } from "@/utils/proyectos";
+import { getUniqueProjectImages, type Proyecto } from "@/utils/proyectos";
 import { Close } from "@/utils/icons/layout";
 import { ChevronLeft, ChevronRight } from "@/utils/icons/navigation";
 import { Whatsapp } from "@/utils/icons/social";
@@ -17,10 +17,6 @@ interface ProjectLightboxProps {
   onSelectProject?: (project: Proyecto) => void;
   onQuote?: (project: Proyecto) => void;
   quoteLabel?: string;
-}
-
-function getUniqueImages(project: Proyecto): string[] {
-  return Array.from(new Set([project.mainImg, ...project.gallery]));
 }
 
 export function ProjectLightbox({
@@ -63,7 +59,7 @@ export function ProjectLightbox({
   }, [project]);
 
   const allImages = useMemo(
-    () => (project ? getUniqueImages(project) : []),
+    () => (project ? getUniqueProjectImages(project) : []),
     [project],
   );
 
@@ -373,6 +369,7 @@ export function ProjectLightbox({
                     src="/assets/images/logoA.webp"
                     alt=""
                     fill
+                    sizes="112px"
                     unoptimized
                     className="object-contain object-right"
                     draggable={false}

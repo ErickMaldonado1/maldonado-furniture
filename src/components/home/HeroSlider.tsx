@@ -11,6 +11,7 @@ import {
 } from "@/utils/icons/navigation";
 import { Whatsapp } from "@/utils/icons/social";
 import { AnimatePresence, m, LazyMotion, domAnimation } from "framer-motion";
+import { WARM_BLUR_DATA_URL } from "@/utils/image-blur";
 
 const HeroSlider = () => {
   const [current, setCurrent] = useState(0);
@@ -96,7 +97,7 @@ const HeroSlider = () => {
         onMouseLeave={() => setIsPaused(false)}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative h-[78vh] md:h-[85vh] min-h-[540px] max-h-[860px] w-full overflow-hidden bg-black dark:bg-[#0a0a0a] transition-colors duration-700 select-none"
+        className="relative h-[72svh] sm:h-[78svh] lg:h-[84svh] min-h-[480px] sm:min-h-[540px] max-h-[820px] w-full overflow-hidden bg-black dark:bg-[#0a0a0a] transition-colors duration-700 select-none"
       >
         <AnimatePresence initial={false}>
           <m.div
@@ -116,14 +117,16 @@ const HeroSlider = () => {
               loading="eager"
               fetchPriority={current === 0 ? "high" : "auto"}
               decoding="async"
+              placeholder="blur"
+              blurDataURL={WARM_BLUR_DATA_URL}
               sizes="100vw"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/30 to-transparent" />
           </m.div>
         </AnimatePresence>
 
-        <div className="relative z-10 h-full w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-start text-white pt-20 sm:pt-24 md:pt-28 pb-24">
+        <div className="relative z-10 h-full w-full max-w-360 mx-auto px-4 sm:px-6 flex flex-col justify-center items-start text-white pt-16 sm:pt-24 pb-20 sm:pb-24">
           <m.div
             key={`copy-${current}`}
             initial={hasInteracted ? { opacity: 0, y: 14 } : false}
@@ -136,11 +139,11 @@ const HeroSlider = () => {
               {slides[current].tag}
             </span>
 
-            <h1 className="text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-light tracking-tight leading-tight uppercase text-white mb-4 sm:mb-5 drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-light tracking-tight leading-tight uppercase text-white mb-4 sm:mb-5 drop-shadow-[0_2px_16px_rgba(0,0,0,0.65)]">
               {slides[current].title}
             </h1>
 
-            <p className="text-sm sm:text-base md:text-lg font-normal leading-relaxed text-zinc-200/95 mb-7 sm:mb-9 max-w-xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
+            <p className="text-sm sm:text-base md:text-lg font-normal leading-relaxed text-zinc-100 mb-5 sm:mb-8 max-w-xl drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
               {slides[current].description}
             </p>
 
@@ -171,8 +174,8 @@ const HeroSlider = () => {
           </m.div>
         </div>
 
-        <div className="absolute inset-x-0 bottom-6 md:bottom-10 z-20 pointer-events-none">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-end pointer-events-auto">
+        <div className="absolute inset-x-0 bottom-5 sm:bottom-8 md:bottom-10 z-20 pointer-events-none">
+          <div className="max-w-360 mx-auto px-4 sm:px-6 flex items-center justify-end pointer-events-auto">
             <div className="flex items-center gap-3 sm:gap-4 shrink-0">
               <button
                 type="button"

@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { ProductWithRelations } from "@/types/product-service";
 import { getProductHighlights } from "@/utils/product-highlights";
-import { Sparkles } from "@/utils/icons/actions";
 import { RealProjectsGallery } from "./RealProjectsGallery";
 import {
   FiMaximize,
@@ -17,7 +16,7 @@ import {
 
 interface ProductDetailsContentProps {
   product: ProductWithRelations;
-  selectedVariant: any;
+  selectedVariant: ProductWithRelations["variants"][number] | null | undefined;
   selectedColor?: string | null;
   selectedSize?: string | null;
 }
@@ -46,14 +45,13 @@ export function ProductDetailsContent({
       getProductHighlights(
         product.category,
         product.subcategory,
-        product.description,
       ),
-    [product.category, product.subcategory, product.description],
+    [product.category, product.subcategory],
   );
 
   return (
-    <div className="space-y-10 pt-8 border-t border-zinc-200/80 dark:border-zinc-800">
-      <div className="p-5 sm:p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 shadow-xs space-y-3">
+    <div className="space-y-6 md:space-y-8 pt-6 border-t border-zinc-200/80 dark:border-zinc-800">
+      <div className="p-4 sm:p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 shadow-xs space-y-2.5">
         <h3 className="label-premium text-zinc-900 dark:text-white">
           Lo que lo hace único
         </h3>
@@ -85,7 +83,7 @@ export function ProductDetailsContent({
         </div>
       </div>
 
-      <div className="p-5 sm:p-6 rounded-2xl bg-[#FDFCFB] dark:bg-zinc-900/40 border border-[#8B735B]/30 space-y-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-[#FDFCFB] dark:bg-zinc-900/40 border border-[#8B735B]/30 space-y-3">
         <div className="flex items-center gap-2 text-[#4A3728] dark:text-[#C4A482]">
           <h3 className="label-premium text-[#4A3728] dark:text-[#C4A482]">
             Opciones de Personalización Disponibles
@@ -94,7 +92,7 @@ export function ProductDetailsContent({
         <p className="text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-300 leading-relaxed">
           Cada espacio tiene necesidades diferentes. En Muebles Maldonado fabricamos directamente en Quito y podemos personalizar:
         </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">
           <div className="p-3.5 bg-white dark:bg-zinc-800/80 rounded-xl border border-zinc-200/60 dark:border-zinc-700/60 space-y-1.5">
             <div className="flex items-center gap-2 font-medium text-zinc-900 dark:text-white">
               <FiMaximize className="w-4 h-4 text-[#4A3728] dark:text-[#D4B896] shrink-0" aria-hidden="true" />
@@ -139,13 +137,13 @@ export function ProductDetailsContent({
 
       <div
         id="dimensiones"
-        className="space-y-4 pt-4 border-t border-zinc-200/60 dark:border-zinc-800 scroll-mt-28"
+        className="space-y-3 pt-2 border-t border-zinc-200/60 dark:border-zinc-800 scroll-mt-28"
       >
         <h2 className="text-base sm:text-lg font-medium text-zinc-900 dark:text-white uppercase tracking-wider">
           Características &amp; Dimensiones
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 p-5 sm:p-6 rounded-2xl bg-zinc-50 dark:bg-zinc-900/40 border border-zinc-200/80 dark:border-zinc-800">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 p-4 sm:p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/40 border border-zinc-200/80 dark:border-zinc-800">
           <div className="space-y-3">
             <p className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-white uppercase tracking-wider">
               <FiFileText className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" aria-hidden="true" />

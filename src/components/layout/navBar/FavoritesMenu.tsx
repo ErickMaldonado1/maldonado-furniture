@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Heart } from "@/utils/icons/navigation";
 import { Trash } from "@/utils/icons/actions";
-import { useFavoritesStore } from "@/store/favorites-store";
+import { useFavoritesStore, type FavoriteItem } from "@/store/favorites-store";
 import Drawer from "@/components/ui/Drawer";
 import { useCartStore } from "@/store/cart-store";
 import { slugify } from "@/utils/slug_url";
@@ -19,7 +19,7 @@ const FavoritesMenu: React.FC<FavoritesMenuProps> = ({ isOpen, onClose }) => {
   const { favorites, toggleFavorite, clearFavorites } = useFavoritesStore();
   const { addToCart } = useCartStore();
 
-  const handleAddToCart = (item: any) => {
+  const handleAddToCart = (item: FavoriteItem) => {
     addToCart({
       id: item.id,
       name: item.name,
@@ -28,10 +28,13 @@ const FavoritesMenu: React.FC<FavoritesMenuProps> = ({ isOpen, onClose }) => {
       image: item.image,
       variantId: "base",
       variantName: "Base",
-      maxStock: 99,
+      sku: item.id,
+      materials: "Melamina",
+      dimensions: "Estándar",
+      maxQuantity: 99,
       category: item.category,
       subcategory: item.subcategory,
-    } as any);
+    });
   };
 
   return (

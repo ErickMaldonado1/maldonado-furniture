@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { Sparkles, ShieldCheck, ArrowRight, BookOpen, CheckCircle2 } from "lucide-react";
+import { ShieldCheck, ArrowRight, BookOpen } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Guía de Cuidados y Mantenimiento | Muebles Maldonado Quito",

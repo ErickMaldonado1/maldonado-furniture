@@ -13,9 +13,10 @@ import { ImagesTab } from "./ImagesTab";
 import { VariantsTab } from "./VariantsTab";
 import { TabType } from "../types/product.types";
 import { categories } from "@/utils/categories";
+import { ProductWithRelations } from "@/types/product-service";
 
 interface ProductFormProps {
-  initialData?: any;
+  initialData?: ProductWithRelations;
 }
 
 export default function ProductForm({ initialData }: ProductFormProps) {

@@ -100,9 +100,9 @@ export default function ProductListingClient({
 
   return (
     <div className="relative min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
+      <div className="flex flex-col lg:flex-row gap-5 lg:gap-6">
         <aside className="hidden lg:block w-60 shrink-0">
-          <div className="sticky top-32 pt-1">
+          <div className="sticky top-28 pt-1">
             <FilterGroup
               options={cleanedOptions}
               filters={filters}
@@ -113,29 +113,35 @@ export default function ProductListingClient({
           </div>
         </aside>
 
-        <div className="flex-1">
-          <div className="flex justify-between items-center mb-8 border-b border-zinc-100 dark:border-zinc-900 pb-4">
-            <div className="flex items-center gap-4">
-              <div className="hidden md:flex items-center gap-4 bg-zinc-50 dark:bg-zinc-900/50 p-1 rounded-full">
+        <div className="flex-1 min-w-0">
+          <div className="flex justify-between items-center mb-5 border-b border-zinc-100 dark:border-zinc-900 pb-3">
+            <div className="flex items-center gap-3">
+              <div className="hidden md:flex items-center gap-1 bg-zinc-50 dark:bg-zinc-900/50 p-1 rounded-full">
                 <button
+                  type="button"
                   onClick={() => setGridCols(3)}
-                  className={`p-2 rounded-full transition-all ${
+                  aria-label="Ver 3 columnas"
+                  aria-pressed={gridCols === 3}
+                  className={`p-1.5 rounded-full transition-all cursor-pointer ${
                     gridCols === 3
                       ? "bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white"
                       : "text-zinc-400 hover:text-zinc-600"
                   }`}
                 >
-                  <Squares2X2 width={20} height={20} />
+                  <Squares2X2 width={18} height={18} />
                 </button>
                 <button
+                  type="button"
                   onClick={() => setGridCols(4)}
-                  className={`p-2 rounded-full transition-all ${
+                  aria-label="Ver 4 columnas"
+                  aria-pressed={gridCols === 4}
+                  className={`p-1.5 rounded-full transition-all cursor-pointer ${
                     gridCols === 4
                       ? "bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white"
                       : "text-zinc-400 hover:text-zinc-600"
                   }`}
                 >
-                  <ViewColumns width={20} height={20} />
+                  <ViewColumns width={18} height={18} />
                 </button>
               </div>
               <span className="text-xs font-medium uppercase tracking-wider text-zinc-500">
@@ -179,7 +185,7 @@ export default function ProductListingClient({
             filters.styles.length > 0 ||
             filters.materials.length > 0 ||
             filters.priceRange[1] < (availableOptions.maxPrice || 1500)) && (
-            <div className="flex flex-wrap items-center gap-2 mb-6">
+            <div className="flex flex-wrap items-center gap-2 mb-4">
               {filters.categories.map((val) => (
                 <button
                   key={`cat-${val}`}
@@ -268,11 +274,11 @@ export default function ProductListingClient({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 layout
-                className={`grid gap-x-2 sm:gap-x-4 gap-y-10 sm:gap-y-12 
+                className={`grid gap-2.5 sm:gap-4 lg:gap-5 
                   ${
                     gridCols === 3
                       ? "grid-cols-2 lg:grid-cols-3"
-                      : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
+                      : "grid-cols-2 sm:grid-cols-3 xl:grid-cols-4"
                   }`}
               >
                 <AnimatePresence mode="popLayout">
@@ -291,7 +297,7 @@ export default function ProductListingClient({
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
-                className="flex flex-col items-center justify-center py-32 text-center"
+                className="flex flex-col items-center justify-center py-20 text-center"
               >
                 <div className="w-20 h-20 bg-zinc-50 dark:bg-zinc-900 rounded-full flex items-center justify-center mb-6">
                   <MagnifyingGlass className="w-10 h-10 text-zinc-300 dark:text-zinc-700" />

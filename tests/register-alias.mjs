@@ -1,5 +1,5 @@
 import { registerHooks } from "node:module";
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 
@@ -26,7 +26,7 @@ registerHooks({
     }
 
     if (resolvedPath) {
-      if (existsSync(resolvedPath)) {
+      if (existsSync(resolvedPath) && statSync(resolvedPath).isFile()) {
         return nextResolve(pathToFileURL(resolvedPath).href, context);
       }
       for (const ext of [".ts", ".tsx", "/index.ts", "/index.tsx"]) {

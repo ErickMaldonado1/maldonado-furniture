@@ -5,11 +5,21 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
+interface SearchProduct {
+  id: string;
+  name: string;
+  sku?: string | null;
+  category?: string | null;
+  subcategory?: string | null;
+  price?: number;
+  images?: { url: string }[];
+}
+
 export function ProductSearchBtn() {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
-  const [results, setResults] = useState<any[]>([]);
+  const [results, setResults] = useState<SearchProduct[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
   const router = useRouter();
 
@@ -102,6 +112,7 @@ export function ProductSearchBtn() {
                             src={product.images[0].url}
                             alt={product.name}
                             fill
+                            sizes="48px"
                             className="object-cover"
                           />
                         ) : (

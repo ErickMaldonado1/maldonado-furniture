@@ -44,17 +44,17 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async jwt({ token, user, account }: any) {
+    async jwt({ token, user, account }) {
       if (account && user) {
         token.id = user.id;
-        token.role = (user as any).role || "USER";
+        token.role = (user as { role?: "USER" | "ADMIN" }).role || "USER";
       }
       return token;
     },
-    async session({ session, token }: any) {
+    async session({ session, token }) {
       if (session.user) {
-        session.user.id = token.id;
-        session.user.role = token.role;
+        session.user.id = String(token.id ?? "");
+        session.user.role = (token.role as "USER" | "ADMIN") || "USER";
       }
       return session;
     },

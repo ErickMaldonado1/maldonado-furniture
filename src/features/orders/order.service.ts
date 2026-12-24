@@ -1,8 +1,27 @@
 import prisma from "@/lib/prisma";
 import { OrderStatus } from "@prisma/client";
 
+interface CreateOrderItemInput {
+  variantId: string;
+  quantity: number;
+  price: number;
+}
+
+interface CreateOrderInput {
+  userId: string;
+  total: number;
+  items: CreateOrderItemInput[];
+  fullName: string;
+  email: string;
+  phone: string;
+  address: string;
+  city: string;
+  postalCode: string;
+  notes?: string;
+}
+
 export const OrderService = {
-  async createOrder(data: any) {
+  async createOrder(data: CreateOrderInput) {
     const { userId, items, total, ...shippingData } = data;
 
     return await prisma.$transaction(async (tx) => {
@@ -13,7 +32,7 @@ export const OrderService = {
           status: OrderStatus.PENDING,
           ...shippingData,
           items: {
-            create: items.map((item: any) => ({
+            create: items.map((item) => ({
               variantId: item.variantId,
               quantity: item.quantity,
               price: item.price,

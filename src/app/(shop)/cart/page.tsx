@@ -64,6 +64,7 @@ export default function CartPage() {
                     src={item.image || "/assets/images/placeholder.webp"}
                     alt={item.name}
                     fill
+                    sizes="128px"
                     className="object-cover group-hover:scale-110 transition-transform duration-700"
                   />
                 </div>

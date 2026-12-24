@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { slugify } from "@/utils/slug_url";
 
@@ -133,14 +132,18 @@ ${itemsXml.join("\n")}
         "Expires": "0",
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error al generar el feed XML para Meta:", error);
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Ocurrió un error al generar el feed de productos";
 
     const errorXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss xmlns:g="http://base.google.com/ns/1.0" version="2.0">
   <channel>
     <title>Error</title>
-    <description>${escapeXml(error?.message || "Ocurrió un error al generar el feed de productos")}</description>
+    <description>${escapeXml(message)}</description>
   </channel>
 </rss>`;
 

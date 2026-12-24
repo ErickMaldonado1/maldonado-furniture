@@ -8,7 +8,7 @@ import {
   BackgroundPattern,
 } from "@/utils/icons/social";
 import NewsletterForm from "./NewsletterForm";
-import { MapPin, Phone, ArrowRight } from "lucide-react";
+import { MapPin, Phone } from "lucide-react";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -18,7 +18,7 @@ const Footer = () => {
       <div className="absolute inset-0 opacity-[0.03] pointer-events-none overflow-hidden">
         <BackgroundPattern />
       </div>
-      <div className="relative z-10 max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-12">
+      <div className="relative z-10 max-w-360 mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 mb-16 text-left">
           <div className="sm:col-span-2 lg:col-span-4 space-y-4">
             <Link

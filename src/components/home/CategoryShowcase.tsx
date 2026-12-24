@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowNarrowRight } from "@/utils/icons/actions";
+import { WARM_BLUR_DATA_URL } from "@/utils/image-blur";
 
 interface BentoCollection {
   code: string;
@@ -25,7 +26,7 @@ const featuredCollections: BentoCollection[] = [
     tag: "A Medida",
     room: "Dormitorio",
     gridClass:
-      "col-span-2 lg:col-span-5 lg:row-span-2 aspect-[16/10] lg:aspect-auto lg:h-full",
+      "col-span-2 md:col-span-5 md:row-span-2 aspect-[16/10] md:aspect-auto md:h-full",
     isHero: true,
   },
   {
@@ -36,7 +37,7 @@ const featuredCollections: BentoCollection[] = [
     href: "/cocina",
     tag: "Melamina RH",
     room: "Cocina",
-    gridClass: "col-span-1 lg:col-span-4 aspect-square lg:aspect-auto lg:h-full",
+    gridClass: "col-span-1 md:col-span-4 aspect-square md:aspect-auto md:h-full",
   },
   {
     code: "03",
@@ -46,7 +47,7 @@ const featuredCollections: BentoCollection[] = [
     href: "/sala/muebles-tv",
     tag: "Escultural",
     room: "Sala",
-    gridClass: "col-span-1 lg:col-span-3 aspect-square lg:aspect-auto lg:h-full",
+    gridClass: "col-span-1 md:col-span-3 aspect-square md:aspect-auto md:h-full",
   },
   {
     code: "04",
@@ -56,7 +57,7 @@ const featuredCollections: BentoCollection[] = [
     href: "/dormitorio/camas-lineales",
     tag: "Minimalista",
     room: "Dormitorio",
-    gridClass: "col-span-1 lg:col-span-3 aspect-square lg:aspect-auto lg:h-full",
+    gridClass: "col-span-1 md:col-span-3 aspect-square md:aspect-auto md:h-full",
   },
   {
     code: "05",
@@ -66,7 +67,7 @@ const featuredCollections: BentoCollection[] = [
     href: "/oficina/escritorios",
     tag: "Home Office",
     room: "Oficina",
-    gridClass: "col-span-1 lg:col-span-4 aspect-square lg:aspect-auto lg:h-full",
+    gridClass: "col-span-1 md:col-span-4 aspect-square md:aspect-auto md:h-full",
   },
 ];
 
@@ -146,8 +147,7 @@ const CategoryShowcase = () => {
           </Link>
         </div>
 
-        {/* Architectural Asymmetric Bento Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-12 lg:auto-rows-[220px] xl:auto-rows-[240px] gap-3 md:gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-12 md:auto-rows-[185px] lg:auto-rows-[220px] xl:auto-rows-[240px] gap-3 md:gap-4">
           {featuredCollections.map((cat) => (
             <Link
               key={cat.code}
@@ -160,11 +160,15 @@ const CategoryShowcase = () => {
                 alt={cat.name}
                 fill
                 loading="lazy"
+                placeholder="blur"
+                blurDataURL={WARM_BLUR_DATA_URL}
                 className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
                 sizes={
                   cat.isHero
-                    ? "(max-width: 1024px) 100vw, 42vw"
-                    : "(max-width: 1024px) 50vw, 33vw"
+                    ? "(max-width: 767px) 94vw, (max-width: 1279px) 42vw, 580px"
+                    : cat.gridClass.includes("col-span-4")
+                      ? "(max-width: 767px) 46vw, (max-width: 1279px) 33vw, 450px"
+                      : "(max-width: 767px) 46vw, (max-width: 1279px) 25vw, 340px"
                 }
               />
 
@@ -193,11 +197,10 @@ const CategoryShowcase = () => {
                   </span>
                   <div className="flex items-center justify-between gap-2">
                     <h3
-                      className={`font-medium text-white leading-snug drop-shadow-sm ${
-                        cat.isHero
+                      className={`font-medium text-white leading-snug drop-shadow-sm ${cat.isHero
                           ? "text-lg sm:text-2xl"
                           : "text-sm sm:text-lg"
-                      }`}
+                        }`}
                     >
                       {cat.name}
                     </h3>
@@ -211,8 +214,6 @@ const CategoryShowcase = () => {
             </Link>
           ))}
         </div>
-
-        {/* Subline Quick-Access Strip */}
         <div className="mt-4 md:mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 md:gap-3">
           {secondaryLines.map((item) => (
             <Link

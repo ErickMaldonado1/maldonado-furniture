@@ -3,7 +3,7 @@ import withBundleAnalyzer from "@next/bundle-analyzer";
 
 const nextConfig: NextConfig = {
   images: {
-    deviceSizes: [320, 420, 640, 750, 828, 1080, 1200, 1920],
+    deviceSizes: [320, 420, 480, 640, 750, 828, 1080, 1200, 1440, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     qualities: [75, 100],
     loader: "custom",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import { HiPhotograph, HiX } from "react-icons/hi";
 import { toast } from "sonner";
@@ -17,19 +17,18 @@ export default function ImageUpload({
   maxSize = 5,
 }: ImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState("");
+  const preview = useMemo(
+    () => (value ? URL.createObjectURL(value) : ""),
+    [value],
+  );
 
   useEffect(() => {
-    if (!value) {
-      setPreview("");
-      return;
-    }
-
-    const url = URL.createObjectURL(value);
-    setPreview(url);
-
-    return () => URL.revokeObjectURL(url);
-  }, [value]);
+    return () => {
+      if (preview) {
+        URL.revokeObjectURL(preview);
+      }
+    };
+  }, [preview]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement>

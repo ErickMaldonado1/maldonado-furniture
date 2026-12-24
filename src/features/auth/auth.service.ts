@@ -1,8 +1,20 @@
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
+interface RegisterInput {
+  name: string;
+  email: string;
+  password: string;
+  phone?: string;
+}
+
+interface CredentialsInput {
+  email: string;
+  password: string;
+}
+
 export const AuthService = {
-  async register(data: any) {
+  async register(data: RegisterInput) {
     const { name, email, password, phone } = data;
 
     const existingUser = await prisma.user.findUnique({ where: { email } });
@@ -21,7 +33,7 @@ export const AuthService = {
     });
   },
 
-  async validateUser(credentials: any) {
+  async validateUser(credentials: CredentialsInput) {
     const user = await prisma.user.findUnique({
       where: { email: credentials.email },
     });

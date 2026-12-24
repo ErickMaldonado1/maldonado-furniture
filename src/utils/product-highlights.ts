@@ -1,7 +1,6 @@
 export function getProductHighlights(
   category?: string | null,
   subcategory?: string | null,
-  description?: string | null,
 ): string[] {
   const normCat = (category || "").toLowerCase().trim();
   const normSub = (subcategory || "").toLowerCase().trim();

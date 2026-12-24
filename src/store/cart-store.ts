@@ -7,6 +7,9 @@ export interface CartItemCustomization {
   customHeight?: number | string;
   customDepth?: number | string;
   finish?: string;
+  boardType?: string;
+  softClose?: boolean;
+  estimatedRange?: string;
   notes?: string;
   clientName?: string;
   clientCity?: string;

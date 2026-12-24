@@ -7,7 +7,10 @@ import { slugify } from "@/utils/slug_url";
 
 interface ProductInfoProps {
   product: ProductWithRelations;
-  selectedVariant: any;
+  selectedVariant:
+    | (ProductWithRelations["variants"][number] & { name?: string | null })
+    | null
+    | undefined;
 }
 
 export function ProductInfo({ product, selectedVariant }: ProductInfoProps) {
@@ -27,8 +30,8 @@ export function ProductInfo({ product, selectedVariant }: ProductInfoProps) {
   };
 
   return (
-    <div className="space-y-3.5">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">
+    <div className="space-y-2.5">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
         <Link
           href="/"
           className="hover:text-zinc-900 dark:hover:text-white transition-colors"
@@ -57,7 +60,7 @@ export function ProductInfo({ product, selectedVariant }: ProductInfoProps) {
         </h1>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 pt-1">
+      <div className="flex flex-wrap items-center gap-2">
         {currentSKU && (
           <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-md border border-zinc-200/80 dark:border-zinc-700/60 uppercase tracking-wider">
             <span>SKU: <span className="font-mono text-zinc-900 dark:text-white">{currentSKU}</span></span>
@@ -70,7 +73,7 @@ export function ProductInfo({ product, selectedVariant }: ProductInfoProps) {
         </div>
       </div>
 
-      <div className="flex items-center gap-4 pt-2 pb-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+      <div className="flex items-center gap-4 pt-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
         <button
           onClick={() => scrollToSection("descripcion")}
           className="hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"

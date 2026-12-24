@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import { XMark } from "@/utils/icons/actions";
+
+const emptySubscribe = () => () => {};
 
 interface DrawerProps {
   isOpen: boolean;
@@ -20,11 +22,11 @@ export default function Drawer({
   title,
   position = "right",
 }: DrawerProps) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
   useEffect(() => {
     if (isOpen) {

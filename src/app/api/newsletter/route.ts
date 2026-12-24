@@ -14,8 +14,9 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ message: "Suscrito con éxito", subscription });
-  } catch (error: any) {
-    if (error.code === "P2002") {
+  } catch (error: unknown) {
+    const code = (error as { code?: string })?.code;
+    if (code === "P2002") {
       return new NextResponse("Este email ya está suscrito", { status: 400 });
     }
     return new NextResponse("Error en el servidor", { status: 500 });

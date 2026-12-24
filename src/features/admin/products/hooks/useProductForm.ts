@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { useForm, SubmitHandler, Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { productSchema, ProductFormValues } from "../product.schema";
@@ -7,9 +7,10 @@ import { createFullProduct, updateFullProduct } from "../product.actions";
 import { getColors } from "../../colors/color.actions";
 import { slugify } from "@/utils/slug_url";
 import { ProductColor, TabType } from "../types/product.types";
+import { ProductWithRelations } from "@/types/product-service";
 
 interface UseProductFormOptions {
-  initialData?: any;
+  initialData?: ProductWithRelations;
   showModal: (type: "success" | "error", title: string, message: string, onConfirm?: () => void) => void;
 }
 
@@ -34,7 +35,7 @@ export function useProductForm({ initialData, showModal }: UseProductFormOptions
   }, []);
 
   const methods = useForm<ProductFormValues>({
-    resolver: zodResolver(productSchema) as any,
+    resolver: zodResolver(productSchema) as Resolver<ProductFormValues>,
     defaultValues: {
       name: "",
       sku: "",
@@ -65,7 +66,7 @@ export function useProductForm({ initialData, showModal }: UseProductFormOptions
     if (!initialData) return;
 
     const variantColors = Array.from(
-      new Set((initialData.variants || []).map((v: any) => v.color).filter(Boolean))
+      new Set((initialData.variants || []).map((v) => v.color).filter((c): c is string => Boolean(c)))
     );
     const productColors =
       initialData.colors && Array.isArray(initialData.colors)
@@ -74,7 +75,7 @@ export function useProductForm({ initialData, showModal }: UseProductFormOptions
 
     const dimensions = Array.from(
       new Map(
-        (initialData.variants || []).map((v: any) => {
+        (initialData.variants || []).map((v) => {
           const key = [v.dimensions?.width || 0, v.dimensions?.height || 0, v.dimensions?.depth || 0].join("|");
           return [
             key,
@@ -91,12 +92,18 @@ export function useProductForm({ initialData, showModal }: UseProductFormOptions
       ).values()
     );
 
-    const formData = {
-      ...initialData,
+    const formData: ProductFormValues = {
+      name: initialData.name,
+      sku: initialData.sku,
+      description: initialData.description ?? "",
       price: Number(initialData.price || 0),
       discount: Number(initialData.discount || 0),
       deliveryDays: Number(initialData.deliveryDays || 8),
       colors: productColors,
+      styles: initialData.styles || [],
+      materials: initialData.materials || [],
+      isFlashDeal: Boolean(initialData.isFlashDeal),
+      isActive: initialData.isActive ?? true,
       variantConfig: {
         dimensions:
           dimensions.length > 0
@@ -106,9 +113,9 @@ export function useProductForm({ initialData, showModal }: UseProductFormOptions
       },
       category: initialData.category ? slugify(initialData.category) : "",
       subcategory: initialData.subcategory ? slugify(initialData.subcategory) : "",
-      images: (initialData.images || []).map((img: any) => ({
+      images: (initialData.images || []).map((img) => ({
         url: img.url,
-        publicId: img.publicId,
+        publicId: img.publicId ?? "",
         color: img.color || "",
         variantId: img.variantId || null,
       })),
@@ -119,7 +126,7 @@ export function useProductForm({ initialData, showModal }: UseProductFormOptions
 
   const onSubmit: SubmitHandler<ProductFormValues> = async (data) => {
     const validDimensions = (data.variantConfig?.dimensions || []).filter(
-      (dimension: any) =>
+      (dimension) =>
         Number(dimension?.width) > 0 || Number(dimension?.height) > 0 || Number(dimension?.depth) > 0
     );
 

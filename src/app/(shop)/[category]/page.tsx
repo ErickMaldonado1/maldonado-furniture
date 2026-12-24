@@ -9,6 +9,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Squares2X2 } from "@/utils/icons/social";
 import { ProductService } from "@/features/products/product.service";
+import { getDailySeed, shuffleProjects } from "@/utils/proyectos";
 
 const seoContent: Record<
   string,
@@ -21,71 +22,66 @@ const seoContent: Record<
 > = {
   dormitorio: {
     prefix: "Proyectamos tu",
-    title: "Muebles de Dormitorio | Camas, Cómodas, Veladores, Closets",
+    title: "Muebles de Dormitorio Modernos en Quito | Camas, Cómodas y Veladores | Muebles Maldonado",
     description:
-      "Diseño y fabricación de camas, closets y veladores a medida. Confort y estilo lineal para tu descanso en Muebles Maldonado.",
+      "Diseño y fabricación de camas lineales, cómodas, veladores y clósets a medida en Quito y Valles. Melamina Pelikano y tonos cálidos con instalación.",
     content: (
       <p className="text-justify text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-        En <strong>Muebles Maldonado</strong> ofrecemos{" "}
-        <strong>camas modernas, cómodas, closets y veladores</strong> de diseño
-        lineal. Confort con materiales de alta calidad.
+        En <strong>Muebles Maldonado</strong> fabricamos{" "}
+        <strong>camas lineales modernas, cómodas, veladores y clósets a medida en Quito</strong>. Confort contemporáneo en melamina Pelikano y Masisa con acabados cálidos y garantía directa de taller.
       </p>
     ),
   },
   closets: {
     prefix: "Diseñamos tu",
     title:
-      "Clósets Modernos a Medida | Walking Closets y Roperos | Muebles Maldonado",
+      "Clósets Modernos a Medida en Quito | Walking Closets y Roperos | Muebles Maldonado",
     description:
-      "Especialistas en clósets modernos, walking closets y roperos de melamina a medida. Optimiza tu espacio con diseño y funcionalidad.",
+      "Especialistas en clósets modernos, walking closets y roperos de melamina a medida en Quito, Cumbayá y Valles. Optimiza tu dormitorio con diseño funcional.",
     content: (
       <p className="text-justify text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-        Creamos <strong>clósets y walking closets personalizados</strong> con
-        una distribución inteligente, maximizando cada espacio de almacenamiento
-        con acabados de alta gama.
+        Creamos <strong>clósets y walking closets personalizados en Quito</strong> con
+        distribución inteligente para espacios pequeños y amplios, maximizando cada centímetro con herrajes de cierre lento y acabados de alta gama.
       </p>
     ),
   },
   sala: {
     prefix: "Creamos tu",
-    title: "Muebles de Sala | Aparadores, Muebles Tv,  Mesas de Centro",
+    title: "Muebles de Sala Modernos en Quito | Muebles de TV, Aparadores y Mesas | Muebles Maldonado",
     description:
-      "Creamos ambientes elegantes con muebles de sala modernos, paneles de TV y mesas de centro personalizadas.",
+      "Muebles de sala modernos a medida en Quito: paneles y muebles de TV, aparadores y mesas de centro en melamina Pelikano con envío e instalación.",
     content: (
       <p className="text-justify text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
         Diseñamos{" "}
         <strong>
-          muebles de sala vanguardistas, aparadores, mesas de centro, muebles de
-          tv y paneles
+          muebles de sala modernos en Quito, paneles y muebles de TV, aparadores y mesas de centro
         </strong>{" "}
-        que combinan confort y elegancia para ambientes modernos.
+        que combinan calidez contemporánea, líneas limpias y funcionalidad para departamentos y casas.
       </p>
     ),
   },
   cocina: {
     prefix: "Diseñamos tu",
     title:
-      "Cocinas modernas | Muebles de cocina de Melamina y Madera | Diseño de Interiores",
+      "Cocinas Integrales Modernas en Quito | Melamina RH Resistente a Humedad | Muebles Maldonado",
     description:
-      "Especialistas en muebles de cocina funcionales. Proyectamos tu cocina ideal con materiales de alta resistencia.",
+      "Fabricación de muebles de cocina integrales en Quito en melamina RH resistente a la humedad (Pelikano, Masisa, Edimca). Diseño 3D, asesoría e instalación.",
     content: (
       <p className="text-justify text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-        Nuestro equipo especializado en diseño te ayuda a proyectar tu{" "}
-        <strong>cocina de melamina y madera a tu gusto</strong>, logrando un
-        diseño funcional.
+        Proyectamos e instalamos tu{" "}
+        <strong>cocina integral moderna en Quito con melamina RH resistente a la humedad</strong>, herrajes de alto tráfico y distribución ergonómica adaptada a tu espacio.
       </p>
     ),
   },
   oficina: {
     prefix: "Equipamos tu",
-    title: "Muebles de Oficina | Escritorios y Libreros",
+    title: "Muebles de Oficina y Home Office en Quito | Escritorios y Libreros | Muebles Maldonado",
     description:
-      "Optimiza tu productividad con mobiliario de oficina a medida. Escritorios resistentes y estanterías profesionales.",
+      "Escritorios modernos, estaciones de home office, libreros y archivadores a medida en Quito. Mobiliario ergonómico en melamina de alta resistencia.",
     content: (
       <p className="text-justify text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
         Optimiza tu productividad con{" "}
-        <strong>escritorios ergonómicos, estanterías, libreros a medida</strong>{" "}
-        de alta resistencia con acabados profesionales.
+        <strong>escritorios modernos para home office, libreros y archivadores a medida en Quito</strong>, fabricados en melamina de alta resistencia con diseño limpio y funcional.
       </p>
     ),
   },
@@ -142,16 +138,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     keywords: [
       categoryConfig.label,
       `${categoryConfig.label} quito`,
-      `${categoryConfig.label} a medida`,
-      `${categoryConfig.label} modernos`,
+      `${categoryConfig.label} a medida quito`,
+      `${categoryConfig.label} modernos ecuador`,
+      "muebles de melamina pelikano",
+      "muebles para departamentos pequeños quito",
       "muebles maldonado",
       "fabricantes de muebles quito"
     ],
-    alternates: { canonical: `https://mueblesmaldonadoec.com/${categorySlug}` },
+    alternates: { canonical: `https://www.mueblesmaldonadoec.com/${categorySlug}` },
     openGraph: {
       title,
       description,
-      url: `https://mueblesmaldonadoec.com/${categorySlug}`,
+      url: `https://www.mueblesmaldonadoec.com/${categorySlug}`,
       siteName: "Muebles Maldonado",
       images: [{ url: categoryConfig.featuredContent[0]?.imageSrc || "" }],
       locale: "es_EC",
@@ -173,9 +171,10 @@ async function SuspendedProductGrid({ queryKey }: { queryKey: string }) {
     category: queryKey,
   });
 
-  const productsFromDB = allCategoryProducts
-    .sort(() => 0.5 - Math.random())
-    .slice(0, 8);
+  const productsFromDB = shuffleProjects(
+    allCategoryProducts,
+    getDailySeed(),
+  ).slice(0, 8);
 
   if (productsFromDB.length === 0) {
     return (
@@ -188,7 +187,7 @@ async function SuspendedProductGrid({ queryKey }: { queryKey: string }) {
   }
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-2 gap-y-16">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
       {productsFromDB.map((product, i) => (
         <ProductCard
           key={product.id}
@@ -216,7 +215,7 @@ export default async function CategoryPage({ params }: Props) {
     "@type": "CollectionPage",
     "name": data?.title || categoryConfig.label,
     "description": data?.description || `Colección de ${categoryConfig.label} a medida en Quito.`,
-    "url": `https://mueblesmaldonadoec.com/${categorySlug}`,
+    "url": `https://www.mueblesmaldonadoec.com/${categorySlug}`,
     "image": heroImage || "https://res.cloudinary.com/dwvruzkll/image/upload/v1769127395/cocina_stp9o1.webp",
     "provider": {
       "@type": "FurnitureStore",
@@ -233,13 +232,13 @@ export default async function CategoryPage({ params }: Props) {
         "@type": "ListItem",
         "position": 1,
         "name": "Inicio",
-        "item": "https://mueblesmaldonadoec.com"
+        "item": "https://www.mueblesmaldonadoec.com"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": categoryConfig.label,
-        "item": `https://mueblesmaldonadoec.com/${categorySlug}`
+        "item": `https://www.mueblesmaldonadoec.com/${categorySlug}`
       }
     ]
   };

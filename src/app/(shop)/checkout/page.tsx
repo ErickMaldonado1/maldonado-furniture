@@ -29,7 +29,6 @@ export default function CheckoutPage() {
   const [showModal, setShowModal] = useState(false);
   const [tempData, setTempData] = useState<CheckoutForm | null>(null);
   const router = useRouter();
-  const [shouldRender, setShouldRender] = useState(false);
 
   const { data: session, status: authStatus } = useSession();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -43,10 +42,10 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (items.length === 0 && authStatus === "authenticated") {
       router.replace("/cart");
-    } else if (items.length > 0 && authStatus === "authenticated") {
-      setShouldRender(true);
     }
   }, [items, router, authStatus]);
+
+  const shouldRender = items.length > 0 && authStatus === "authenticated";
 
   const {
     register,
@@ -335,6 +334,7 @@ export default function CheckoutPage() {
                       src={item.image || "/placeholder.jpg"}
                       alt={item.name}
                       fill
+                      sizes="64px"
                       className="object-cover"
                     />
                     <span className="absolute top-0 right-0 w-5 h-5 bg-[#4A3728] text-white text-xs font-semibold flex items-center justify-center rounded-bl-lg">

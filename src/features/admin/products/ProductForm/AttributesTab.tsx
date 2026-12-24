@@ -7,13 +7,14 @@ import {
 } from "lucide-react";
 
 import { UseFormRegister, UseFormSetValue, UseFormWatch } from "react-hook-form";
+import { ProductFormValues } from "../product.schema";
 import { ProductColor } from "../types/product.types";
 import { useState, useMemo } from "react";
 
 interface AttributesTabProps {
-  register: UseFormRegister<any>;
-  setValue: UseFormSetValue<any>;
-  watch: UseFormWatch<any>;
+  register: UseFormRegister<ProductFormValues>;
+  setValue: UseFormSetValue<ProductFormValues>;
+  watch: UseFormWatch<ProductFormValues>;
   watchedColors: string[];
   availableColors: ProductColor[];
   selectedCategory?: string | null;
@@ -53,7 +54,6 @@ export function AttributesTab({
   categories,
   subcategories,
   materials = [],
-  showModal,
 }: AttributesTabProps) {
   const selectedMaterial = watch("materials") as string[] | undefined;
   const isFlashDeal = Boolean(watch("isFlashDeal"));

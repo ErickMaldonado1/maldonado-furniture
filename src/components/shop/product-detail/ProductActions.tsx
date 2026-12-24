@@ -6,6 +6,7 @@ import { Heart } from "@/utils/icons/navigation";
 import { HeartFilled, Sparkles } from "@/utils/icons/actions";
 import { Whatsapp } from "@/utils/icons/social";
 import { FiCheck } from "react-icons/fi";
+import { formatPriceEC } from "@/utils/product-variants";
 import { CustomProductModal } from "./CustomProductModal";
 
 const ProductAccordion = dynamic(
@@ -102,24 +103,16 @@ Tienen disponibilidad y realizan instalacion en Quito? Me gustaria coordinar det
     : "15 días hábiles";
 
   return (
-    <div className="flex flex-col gap-4 pt-1">
-      <div className="flex items-baseline gap-3 pb-1">
-        <span className="text-3xl sm:text-4xl font-medium text-zinc-900 dark:text-white">
-          $
-          {finalPrice.toLocaleString("es-EC", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })}
+    <div className="flex flex-col gap-3">
+      <div className="flex items-baseline gap-3">
+        <span className="text-3xl sm:text-4xl font-medium text-zinc-900 dark:text-white tabular-nums">
+          ${formatPriceEC(finalPrice)}
         </span>
         {discount && discount > 0 ? (
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-zinc-600 dark:text-zinc-400 line-through">
+            <span className="text-sm font-medium text-zinc-600 dark:text-zinc-400 line-through tabular-nums">
               <span className="sr-only">Precio original: </span>
-              $
-              {price.toLocaleString("es-EC", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
+              ${formatPriceEC(price)}
             </span>
             <span className="text-xs font-semibold bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300 px-2 py-0.5 rounded-full">
               -{discount}% OFF
@@ -128,7 +121,7 @@ Tienen disponibilidad y realizan instalacion en Quito? Me gustaria coordinar det
         ) : null}
       </div>
 
-      <div className="space-y-2 pt-1">
+      <div className="space-y-1.5">
         <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
           <span className="font-medium text-zinc-700 dark:text-zinc-300">
             Fabricación directa bajo pedido
@@ -154,7 +147,7 @@ Tienen disponibilidad y realizan instalacion en Quito? Me gustaria coordinar det
         )}
       </div>
 
-      <div className="flex flex-col gap-3 pt-1">
+      <div className="flex flex-col gap-2.5">
         <div className="flex items-center gap-2.5">
           <div className="relative shrink-0">
             <label htmlFor="product-detail-quantity" className="sr-only">
@@ -249,7 +242,7 @@ Tienen disponibilidad y realizan instalacion en Quito? Me gustaria coordinar det
           </button>
         </div>
 
-        <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400 border-t border-zinc-100 dark:border-zinc-800">
+        <div className="pt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400 border-t border-zinc-100 dark:border-zinc-800">
           <span className="flex items-center gap-1.5">
             <FiCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" /> Fabricación en Quito
           </span>

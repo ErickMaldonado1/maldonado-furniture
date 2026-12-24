@@ -27,11 +27,21 @@ export function RealProjectsGallery({
       .filter((p) => {
         const pCat = p.category.toLowerCase();
 
+        if (normCat.includes("closet") || normSub.includes("closet")) {
+          return pCat === "clósets" || pCat === "closets";
+        }
         if (
-          normCat.includes("dormitorio") ||
-          normSub.includes("cama") ||
-          normSub.includes("closet")
+          normCat.includes("baño") ||
+          normCat.includes("bano") ||
+          normSub.includes("baño") ||
+          normSub.includes("bano")
         ) {
+          return pCat === "baños" || pCat === "banos";
+        }
+        if (normCat.includes("puerta") || normSub.includes("puerta")) {
+          return pCat === "puertas";
+        }
+        if (normCat.includes("dormitorio") || normSub.includes("cama")) {
           return pCat === "dormitorio";
         }
         if (
@@ -51,6 +61,9 @@ export function RealProjectsGallery({
         if (normCat.includes("cocina") || normSub.includes("modular")) {
           return pCat === "cocina";
         }
+        if (normCat.includes("medida")) {
+          return pCat === "muebles a medida";
+        }
 
         return pCat === normCat;
       })
@@ -69,7 +82,7 @@ export function RealProjectsGallery({
   };
 
   return (
-    <section className="pt-8 border-t border-zinc-200/80 dark:border-zinc-800 space-y-4">
+    <section className="pt-6 border-t border-zinc-200/80 dark:border-zinc-800 space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
           <span className="label-premium text-[#634E3A] dark:text-[#D4B896] block">

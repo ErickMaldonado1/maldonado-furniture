@@ -17,12 +17,6 @@ export const ColorFilter = ({
 }: ColorFilterProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
-  if (colors.length === 0) return null;
-
-  const INITIAL_COUNT = 9;
-  const displayedColors = isExpanded ? colors : colors.slice(0, INITIAL_COUNT);
-  const hasMore = colors.length > INITIAL_COUNT;
-
   const textureMap = useMemo(() => {
     const map: Record<string, string> = {};
     for (const brand in COLOR_TEXTURES) {
@@ -32,6 +26,12 @@ export const ColorFilter = ({
     }
     return map;
   }, []);
+
+  if (colors.length === 0) return null;
+
+  const INITIAL_COUNT = 9;
+  const displayedColors = isExpanded ? colors : colors.slice(0, INITIAL_COUNT);
+  const hasMore = colors.length > INITIAL_COUNT;
 
   return (
     <div className="flex flex-col w-full max-w-md mx-auto">

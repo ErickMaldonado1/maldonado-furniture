@@ -185,6 +185,7 @@ export function VariantDrawer({
                           src={item.image}
                           alt={item.color}
                           fill
+                          sizes="80px"
                           className="object-cover"
                         />
                       ) : dbColor ? (

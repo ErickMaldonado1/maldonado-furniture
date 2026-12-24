@@ -91,8 +91,8 @@ export function ProductVariantSelector({
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="p-3.5 sm:p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 space-y-3">
+    <div className="flex flex-col gap-3">
+      <div className="p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-xs font-semibold text-zinc-900 dark:text-white uppercase tracking-wider shrink-0">
@@ -164,7 +164,7 @@ export function ProductVariantSelector({
         )}
       </div>
 
-      <div className="p-3.5 sm:p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 space-y-3">
+      <div className="p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-xs font-semibold text-zinc-900 dark:text-white uppercase tracking-wider shrink-0">

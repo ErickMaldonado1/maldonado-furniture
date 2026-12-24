@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, XCircle, Sparkles } from "lucide-react";
+import { ArrowLeft, CheckCircle2, XCircle } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Cómo limpiar y cuidar muebles de melamina | Muebles Maldonado",

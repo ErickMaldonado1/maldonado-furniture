@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
@@ -16,13 +16,15 @@ interface MobileMenuProps {
   isDarkMode: boolean;
 }
 
+const emptySubscribe = () => () => {};
+
 const MobileMenu = ({ isOpen, onClose, isDarkMode }: MobileMenuProps) => {
   const [expandedCat, setExpandedCat] = useState<string | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -76,9 +78,9 @@ const MobileMenu = ({ isOpen, onClose, isDarkMode }: MobileMenuProps) => {
               }
               alt="Muebles Maldonado"
               fill
+              sizes="128px"
               unoptimized
               className="object-contain"
-              priority
             />
           </div>
           <button

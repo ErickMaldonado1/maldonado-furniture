@@ -96,9 +96,10 @@ export default function ProductCard({
   const activeBasePrice =
     activeVariant?.price != null && activeVariant.price > 0
       ? activeVariant.price
-      : product.price;
-  const hasDiscount = (product.discount ?? 0) > 0;
+      : (product.price ?? 0);
   const finalPrice = getDiscountedPrice(activeBasePrice, product.discount);
+  const hasDiscount =
+    (product.discount ?? 0) > 0 && finalPrice < activeBasePrice;
   const cartStatus = isMounted && inCart;
 
   const { hasMultiplePrices, extraSizesCount } = useMemo(() => {
@@ -293,7 +294,7 @@ export default function ProductCard({
             fill
             priority={priority}
             loading={priority ? undefined : "lazy"}
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 320px"
+            sizes="(max-width: 479px) 92vw, (max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
             className="object-cover object-center transition-transform duration-700 group-hover/img:scale-105"
           />
           {rawSecondImageUrl && rawSecondImageUrl !== rawImageUrl && (
@@ -302,7 +303,7 @@ export default function ProductCard({
               onError={() => setFailedSecondarySrc(rawSecondImageUrl)}
               alt={`${product.name} - Vista alternativa`}
               fill
-              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 320px"
+              sizes="(max-width: 479px) 92vw, (max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
               className={`object-cover object-center transition-all duration-500 group-hover/img:scale-105 absolute inset-0 z-10 ${
                 isHovered && !imgError2 ? "opacity-100" : "opacity-0"
               }`}
@@ -310,7 +311,7 @@ export default function ProductCard({
           )}
         </Link>
 
-        <div className="absolute top-2.5 right-2.5 z-30 flex flex-col gap-2">
+        <div className="absolute top-2 right-2 z-30 flex flex-col gap-1.5">
           <button
             type="button"
             onClick={handleToggleFavorite}
@@ -327,18 +328,18 @@ export default function ProductCard({
           >
             {isFav ? (
               <HeartFilled
-                className="w-4 h-4 sm:w-5 sm:h-5"
+                className="w-4 h-4 sm:w-[18px] sm:h-[18px]"
                 aria-hidden="true"
               />
             ) : (
-              <Heart className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+              <Heart className="w-4 h-4 sm:w-[18px] sm:h-[18px]" aria-hidden="true" />
             )}
           </button>
         </div>
 
         {hasDiscount && product.discount !== null && (
           <div
-            className={`absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide shadow-sm text-white transition-all duration-300 pointer-events-none ${
+            className={`absolute top-2 left-2 z-20 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-wide shadow-sm text-white transition-all duration-300 pointer-events-none ${
               product.discount >= 10
                 ? "bg-rose-800 shadow-rose-900/20"
                 : product.discount > 5
@@ -354,7 +355,7 @@ export default function ProductCard({
           <div
             role="group"
             aria-label={`Variantes de color para ${product.name}`}
-            className="absolute bottom-2.5 left-2.5 z-20 inline-flex items-center gap-1 sm:gap-1.5 p-1 sm:p-1.5 rounded-xl bg-white/92 dark:bg-[#121212]/85 backdrop-blur-md border border-black/8 dark:border-white/12 shadow-sm max-w-[calc(100%-1.25rem)]"
+            className="absolute bottom-2 left-2 z-20 inline-flex items-center gap-1 p-1 rounded-xl bg-white/92 dark:bg-[#121212]/85 backdrop-blur-md border border-black/8 dark:border-white/12 shadow-sm max-w-[calc(100%-1rem)]"
           >
             {visibleVariantThumbs.map((option, idx) => {
               const isSelected =
@@ -415,22 +416,22 @@ export default function ProductCard({
         )}
       </div>
 
-      <div className="p-3 sm:p-4 flex flex-col flex-1 gap-2.5 cursor-default">
-        <div className="flex-1 flex flex-col gap-2">
+      <div className="px-2.5 pt-2 pb-2.5 sm:px-3 sm:pt-2.5 sm:pb-3 flex flex-col flex-1 gap-1.5 cursor-default">
+        <div className="flex flex-col gap-1">
           <Link
             href={productPath}
             title={product.name}
             className="focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#634E3A] rounded block"
           >
-            <h3 className="text-sm sm:text-base font-medium text-zinc-900 dark:text-zinc-100 line-clamp-2 min-h-[2.5rem] sm:min-h-[2.8rem] leading-snug group-hover:text-[#4A3728] dark:group-hover:text-[#D4B896] transition-colors duration-200">
+            <h3 className="text-[13px] sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 line-clamp-2 leading-tight group-hover:text-[#4A3728] dark:group-hover:text-[#D4B896] transition-colors duration-200">
               {product.name}
             </h3>
           </Link>
 
-          <div className="space-y-1">
-            <div className="flex items-center justify-between gap-2 min-h-[1.25rem]">
+          <div className="space-y-0.5">
+            <div className="flex items-center justify-between gap-1.5">
               {activeColorOption ? (
-                <div className="inline-flex items-center gap-1.5 min-w-0 px-2 py-0.5 rounded-full bg-[#FAF9F7] dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+                <div className="inline-flex items-center gap-1 min-w-0 px-1.5 sm:px-2 py-0.5 rounded-full bg-[#FAF9F7] dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
                   <span
                     className="relative w-2.5 h-2.5 rounded-full ring-1 ring-black/15 dark:ring-white/20 shrink-0 overflow-hidden"
                     style={{ backgroundColor: activeColorOption.hex }}
@@ -445,17 +446,17 @@ export default function ProductCard({
                       />
                     )}
                   </span>
-                  <span className="text-[11px] font-medium text-zinc-700 dark:text-zinc-200 capitalize truncate">
+                  <span className="text-[10px] sm:text-[11px] font-medium text-zinc-700 dark:text-zinc-200 capitalize truncate">
                     {activeColorOption.color}
                   </span>
                 </div>
               ) : (
-                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                <span className="text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
                   {product.materials?.[0] || "Melamina"}
                 </span>
               )}
 
-              <div className="inline-flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0 tabular-nums">
+              <div className="inline-flex items-center gap-0.5 sm:gap-1 text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0 tabular-nums whitespace-nowrap">
                 <Truck
                   className="w-3 h-3 text-[#567249] dark:text-[#A68B67]"
                   aria-hidden="true"
@@ -464,69 +465,67 @@ export default function ProductCard({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-2 min-h-[1.125rem]">
+            <div className="flex items-center justify-between gap-1.5">
               {activeVariant?.dimensions ? (
                 <p
-                  className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 tracking-wide truncate tabular-nums"
+                  className="text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400 tracking-wide truncate tabular-nums"
                   title={`Alto ${activeVariant.dimensions.height}cm × Ancho ${activeVariant.dimensions.width}cm × Profundidad ${activeVariant.dimensions.depth}cm`}
                 >
-                  {activeVariant.dimensions.height} ×{" "}
-                  {activeVariant.dimensions.width} ×{" "}
+                  {activeVariant.dimensions.height}×
+                  {activeVariant.dimensions.width}×
                   {activeVariant.dimensions.depth} cm
                 </p>
               ) : (
-                <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                <p className="text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
                   {product.materials?.[0] || "Fabricación a medida"}
                 </p>
               )}
 
               {extraSizesCount > 0 && (
-                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800/90 text-zinc-600 dark:text-zinc-300 shrink-0 tabular-nums">
-                  +{extraSizesCount} {extraSizesCount === 1 ? "medida" : "medidas"}
+                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800/90 text-zinc-600 dark:text-zinc-300 shrink-0 tabular-nums whitespace-nowrap">
+                  +{extraSizesCount} {extraSizesCount === 1 ? "med." : "meds."}
                 </span>
               )}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-zinc-100 dark:border-white/5">
-          <div className="flex flex-col items-start cursor-default min-w-0 tabular-nums">
-            {hasDiscount && (
-              <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400 line-through leading-tight mb-0.5">
-                <span className="sr-only">Precio original: </span>$
-                {activeBasePrice.toLocaleString("es-EC")}
-              </span>
+        <div className="mt-auto flex items-center justify-between gap-1.5 sm:gap-2 pt-1.5 border-t border-zinc-100 dark:border-white/5">
+          <div className="flex flex-col items-start min-w-0 tabular-nums cursor-default">
+            {(hasMultiplePrices || hasDiscount) && (
+              <div className="flex items-center gap-1 text-[10px] sm:text-[11px] leading-tight mb-0.5 max-w-full">
+                {hasMultiplePrices && (
+                  <span className="font-medium text-zinc-500 dark:text-zinc-400 shrink-0">
+                    Desde
+                  </span>
+                )}
+                {hasDiscount && (
+                  <span className="font-medium text-zinc-500 dark:text-zinc-400 line-through whitespace-nowrap truncate">
+                    <span className="sr-only">Precio original: </span>$
+                    {formatPriceEC(activeBasePrice)}
+                  </span>
+                )}
+              </div>
             )}
-            <span className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-white leading-none flex items-baseline gap-1">
-              {hasMultiplePrices && (
-                <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                  Desde
-                </span>
-              )}
-              <span className="sr-only">Precio actual: </span>
-              <span>
-                $
-                {finalPrice.toLocaleString("es-EC", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-              </span>
+            <span className="text-[13px] min-[400px]:text-sm sm:text-base font-semibold text-zinc-900 dark:text-white leading-none whitespace-nowrap">
+              <span className="sr-only">Precio actual: </span>$
+              {formatPriceEC(finalPrice)}
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={handleWhatsAppQuote}
               title={`Cotizar ${product.name} por WhatsApp`}
               aria-label={`Cotizar ${product.name} por WhatsApp`}
-              className="h-8 w-8 sm:h-9 sm:w-auto sm:px-2.5 rounded-xl bg-emerald-50 text-[#166534] border border-emerald-700/20 hover:bg-[#166534] hover:text-white dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-500/30 dark:hover:bg-emerald-700 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] flex items-center justify-center gap-1 text-xs font-semibold transition-colors active:scale-95 cursor-pointer"
+              className="h-7 w-7 sm:h-8 sm:w-8 2xl:w-auto 2xl:px-2.5 rounded-lg sm:rounded-xl bg-emerald-50 text-[#166534] border border-emerald-700/20 hover:bg-[#166534] hover:text-white dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-500/30 dark:hover:bg-emerald-700 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] flex items-center justify-center gap-1 text-xs font-semibold transition-colors active:scale-95 cursor-pointer"
             >
               <Whatsapp
                 className="w-3.5 h-3.5 shrink-0"
                 aria-hidden="true"
               />
-              <span className="hidden md:inline">Cotizar</span>
+              <span className="hidden 2xl:inline">Cotizar</span>
             </button>
 
             <button
@@ -543,7 +542,7 @@ export default function ProductCard({
                   ? `${product.name} en la cesta`
                   : `Añadir ${product.name} al carrito`
               }
-              className={`h-8 w-8 sm:h-9 sm:w-9 rounded-xl flex items-center justify-center text-xs font-medium transition-all shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-white ${
+              className={`h-7 w-7 sm:h-8 sm:w-8 shrink-0 rounded-lg sm:rounded-xl flex items-center justify-center text-xs font-medium transition-all shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-white ${
                 cartStatus
                   ? "bg-zinc-200 text-zinc-700 cursor-not-allowed dark:bg-zinc-800 dark:text-zinc-300"
                   : "bg-[#141414] text-white hover:bg-[#4A3728] active:scale-95 dark:bg-white dark:text-black dark:hover:bg-[#D4B896]"

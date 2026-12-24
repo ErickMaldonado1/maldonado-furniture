@@ -3,13 +3,27 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 
+interface ColorModalProps {
+  selectedColor: {
+    id: string;
+    nombre: string;
+    url: string | null;
+    empresaId: string;
+    hexCode: string | null;
+  };
+  onClose: () => void;
+  onNext: () => void;
+  onPrev: () => void;
+  formato?: string;
+}
+
 export default function ColorModal({
   selectedColor,
   onClose,
   onNext,
   onPrev,
   formato,
-}: any) {
+}: ColorModalProps) {
   return (
     <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
       <motion.div
@@ -48,11 +62,11 @@ export default function ColorModal({
 
         <div className="relative flex-1 w-full h-full">
           <Image
-            src={selectedColor.url.replace("w_200", "w_1200")}
+            src={(selectedColor.url || "/assets/images/placeholder.webp").replace("w_200", "w_1200")}
             alt={selectedColor.nombre}
             fill
+            sizes="(max-width: 768px) 95vw, 70vw"
             className="object-cover"
-            priority
           />
           <div className="absolute bottom-4 left-4 right-4 z-20">
             <div className="bg-black/50 backdrop-blur-2xl border border-white/10 px-6 py-4 flex items-center justify-between">

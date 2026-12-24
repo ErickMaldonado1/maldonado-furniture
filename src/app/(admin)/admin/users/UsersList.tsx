@@ -19,7 +19,7 @@ interface User {
   name: string | null;
   email: string;
   role: "USER" | "ADMIN";
-  createdAt: any;
+  createdAt: string | Date;
 }
 
 interface UsersListProps {
@@ -101,8 +101,10 @@ export default function UsersList({ initialUsers }: UsersListProps) {
 
       toast.success("Usuario actualizado correctamente");
       closeEditModal();
-    } catch (err: any) {
-      toast.error(err.message || "Error al actualizar el usuario");
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "Error al actualizar el usuario";
+      toast.error(message);
     } finally {
       setActionLoading(false);
     }
@@ -132,8 +134,10 @@ export default function UsersList({ initialUsers }: UsersListProps) {
       setUsers((prev) => prev.filter((u) => u.id !== deletingUser.id));
       toast.success("Usuario eliminado correctamente");
       closeDeleteModal();
-    } catch (err: any) {
-      toast.error(err.message || "Error al eliminar el usuario");
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "Error al eliminar el usuario";
+      toast.error(message);
     } finally {
       setActionLoading(false);
     }
@@ -305,7 +309,7 @@ export default function UsersList({ initialUsers }: UsersListProps) {
                   </label>
                   <select
                     value={editRole}
-                    onChange={(e) => setEditRole(e.target.value as any)}
+                    onChange={(e) => setEditRole(e.target.value as "USER" | "ADMIN")}
                     className="w-full text-sm border border-zinc-200 dark:border-zinc-800 rounded-sm p-3 bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-white outline-none focus:ring-2 focus:ring-[#A6866A]/50 transition-all cursor-pointer font-bold"
                   >
                     <option value="USER">USER (Cliente)</option>

@@ -13,7 +13,8 @@ export async function GET() {
 
     const users = await UserService.getAll();
     return NextResponse.json(users);
-  } catch (error: any) {
-    return NextResponse.json({ message: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Internal error";
+    return NextResponse.json({ message }, { status: 500 });
   }
 }

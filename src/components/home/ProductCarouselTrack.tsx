@@ -31,7 +31,8 @@ export function ProductCarouselTrack({
 
   useEffect(() => {
     const updateCount = () => {
-      if (window.innerWidth < 768) setVisibleCount(2);
+      if (window.innerWidth < 480) setVisibleCount(1);
+      else if (window.innerWidth < 768) setVisibleCount(2);
       else if (window.innerWidth < 1024) setVisibleCount(3);
       else setVisibleCount(4);
     };
@@ -88,12 +89,12 @@ export function ProductCarouselTrack({
     >
       {shouldShowControls && (
         <>
-          <div className="absolute left-0 top-0 bottom-0 w-16 z-40 pointer-events-none flex items-center">
+          <div className="absolute left-0 top-0 bottom-0 w-10 sm:w-14 z-40 pointer-events-none flex items-center">
             <div className="pointer-events-auto w-full h-full flex items-center">
               <SliderButton direction="left" onClick={handlePrev} />
             </div>
           </div>
-          <div className="absolute right-0 top-0 bottom-0 w-16 z-40 pointer-events-none flex items-center justify-end">
+          <div className="absolute right-0 top-0 bottom-0 w-10 sm:w-14 z-40 pointer-events-none flex items-center justify-end">
             <div className="pointer-events-auto w-full h-full flex items-center justify-end">
               <SliderButton direction="right" onClick={handleNext} />
             </div>

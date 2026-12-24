@@ -12,6 +12,5 @@ export const calculateGeneratedVariantCount = (
   ).length;
 
   const validColorsCount = colorsCount > 0 ? colorsCount : 1;
-  const validDimensionCount = dimensionCount > 0 ? dimensionCount : 1;
   return dimensionCount * validColorsCount;
 };

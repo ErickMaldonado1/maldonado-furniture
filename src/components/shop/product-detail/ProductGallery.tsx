@@ -205,7 +205,7 @@ export function ProductGallery({
                   alt={`${productName} vista ${idx + 1}`}
                   fill
                   priority={idx === 0}
-                  sizes="100vw"
+                  sizes="(max-width: 1023px) 92vw, 50vw"
                   className="object-cover"
                 />
               </div>
@@ -234,7 +234,7 @@ export function ProductGallery({
         </div>
       )}
 
-      <div className="hidden lg:flex flex-col gap-3 md:gap-4 w-full">
+      <div className="hidden lg:flex flex-col gap-2.5 md:gap-3 w-full">
         {mainHero && (
           <div
             onClick={() => handleOpenZoom(selectedImage)}
@@ -252,6 +252,7 @@ export function ProductGallery({
                   src={mainHero.url}
                   alt={productName}
                   fill
+                  sizes="(max-width: 1023px) 92vw, 55vw"
                   className="object-cover group-hover:scale-103 transition-transform duration-500"
                   priority
                 />
@@ -261,7 +262,7 @@ export function ProductGallery({
         )}
 
         {pair1.length > 0 && (
-          <div className="grid grid-cols-2 gap-3 md:gap-4">
+          <div className="grid grid-cols-2 gap-2.5 md:gap-3">
             {pair1.map((img, i) => {
               const actualIndex = i + 1;
               return (
@@ -274,6 +275,7 @@ export function ProductGallery({
                     src={img.url}
                     alt={`${productName} vista ${actualIndex + 1}`}
                     fill
+                    sizes="(max-width: 1023px) 45vw, 28vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
@@ -291,13 +293,14 @@ export function ProductGallery({
               src={fullWidth2.url}
               alt={`${productName} vista 4`}
               fill
+              sizes="(max-width: 1023px) 92vw, 55vw"
               className="object-cover group-hover:scale-103 transition-transform duration-500"
             />
           </div>
         )}
 
         {pair2.length > 0 && (
-          <div className="grid grid-cols-2 gap-3 md:gap-4">
+          <div className="grid grid-cols-2 gap-2.5 md:gap-3">
             {pair2.map((img, i) => {
               const actualIndex = i + 4;
               return (
@@ -310,6 +313,7 @@ export function ProductGallery({
                     src={img.url}
                     alt={`${productName} vista ${actualIndex + 1}`}
                     fill
+                    sizes="(max-width: 1023px) 45vw, 28vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
@@ -319,7 +323,7 @@ export function ProductGallery({
         )}
 
         {remainingImages.length > 0 && (
-          <div className="grid grid-cols-2 gap-3 md:gap-4">
+          <div className="grid grid-cols-2 gap-2.5 md:gap-3">
             {remainingImages.map((img, i) => {
               const actualIndex = i + 6;
               return (
@@ -332,6 +336,7 @@ export function ProductGallery({
                     src={img.url}
                     alt={`${productName} vista ${actualIndex + 1}`}
                     fill
+                    sizes="(max-width: 1023px) 45vw, 28vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
@@ -478,6 +483,7 @@ export function ProductGallery({
                         src={img.url}
                         alt={`Vista miniatura ${i + 1}`}
                         fill
+                        sizes="56px"
                         className="object-cover bg-white"
                       />
                     </button>

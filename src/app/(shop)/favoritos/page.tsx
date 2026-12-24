@@ -2,6 +2,7 @@
 
 import { useFavoritesStore } from "@/store/favorites-store";
 import ProductCard from "@/components/shop/product/ProductCard";
+import { ProductWithRelations } from "@/types/product-service";
 import { Heart } from "@/utils/icons/navigation";
 import Link from "next/link";
 
@@ -10,8 +11,8 @@ export default function FavoritesPage() {
 
   return (
     <main className="min-h-screen pt-24 md:pt-32 pb-20 bg-[#FDFCFB] dark:bg-[#050505] transition-colors">
-      <div className="container mx-auto px-6">
-        <div className="flex items-center gap-4 mb-12">
+      <div className="container mx-auto px-4 sm:px-6">
+        <div className="flex items-center gap-4 mb-8">
           <div className="p-4 bg-zinc-100 dark:bg-zinc-900 rounded-full">
             <Heart className="w-4 h-4 text-3xl text-[#4A3728]" />
           </div>
@@ -38,19 +39,20 @@ export default function FavoritesPage() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
             {favorites.map((fav) => {
               const mockProduct = {
                 id: fav.id,
                 name: fav.name,
                 price: fav.price,
                 images: [{ url: fav.image }],
+                variants: [],
                 category: "Favorito",
-              };
+              } as unknown as ProductWithRelations;
               return (
                 <ProductCard
                   key={fav.id}
-                  product={mockProduct as any}
+                  product={mockProduct}
                   index={0}
                 />
               );

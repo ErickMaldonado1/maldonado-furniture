@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, ShieldAlert } from "lucide-react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Cuidados de muebles de cocina | Muebles Maldonado",

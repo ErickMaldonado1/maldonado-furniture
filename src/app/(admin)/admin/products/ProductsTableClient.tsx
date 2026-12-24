@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Edit, PackageX, RotateCcw } from "lucide-react";
@@ -8,8 +8,20 @@ import { DeleteProductBtn } from "@/app/(admin)/admin/DeleteProductBtn";
 import { ToggleProductStateBtn } from "@/app/(admin)/admin/ToggleProductStateBtn";
 import { getProductsPaginated } from "@/features/admin/products/product.actions";
 
+interface AdminProductRow {
+  id: string;
+  name: string;
+  sku?: string | null;
+  price: number;
+  isActive: boolean;
+  category?: string | null;
+  subcategory?: string | null;
+  images: { url: string }[];
+  _count?: { variants: number };
+}
+
 interface ProductsTableClientProps {
-  initialProducts: any[];
+  initialProducts: AdminProductRow[];
   initialHasMore: boolean;
   query: string;
   category?: string;
@@ -23,16 +35,19 @@ export function ProductsTableClient({
   category,
   subcategory,
 }: ProductsTableClientProps) {
+  const syncKey = `${query}-${category ?? ""}-${subcategory ?? ""}-${initialProducts.length}-${initialProducts[0]?.id ?? ""}`;
+  const [prevSyncKey, setPrevSyncKey] = useState(syncKey);
   const [products, setProducts] = useState(initialProducts);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [loadingMore, setLoadingMore] = useState(false);
   const [skip, setSkip] = useState(initialProducts.length);
 
-  useEffect(() => {
+  if (prevSyncKey !== syncKey) {
+    setPrevSyncKey(syncKey);
     setProducts(initialProducts);
     setHasMore(initialHasMore);
     setSkip(initialProducts.length);
-  }, [initialProducts, initialHasMore, query, category, subcategory]);
+  }
 
   const loadMore = async () => {
     if (loadingMore || !hasMore) return;
@@ -125,6 +140,7 @@ export function ProductsTableClient({
                           src={product.images[0]?.url || "/placeholder.png"}
                           alt={product.name}
                           fill
+                          sizes="48px"
                           className="object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       </div>
@@ -155,7 +171,7 @@ export function ProductsTableClient({
                   </td>
                   <td className="px-6 py-4 align-middle text-center">
                     <span className="inline-block border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-white dark:bg-zinc-900">
-                      {product._count.variants} var
+                      {product._count?.variants ?? 0} var
                     </span>
                   </td>
                   <td className="px-6 py-4 align-middle">

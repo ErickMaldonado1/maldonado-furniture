@@ -20,7 +20,7 @@ function AccordionItem({
     <div className="border-b border-zinc-100 dark:border-zinc-800">
       <button
         onClick={onToggle}
-        className="w-full py-4 flex items-center justify-between text-left group cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#4A3728] rounded"
+        className="w-full py-3 flex items-center justify-between text-left group cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#4A3728] rounded"
       >
         <span className="text-sm sm:text-base font-medium text-zinc-900 dark:text-white">
           {title}
@@ -38,7 +38,7 @@ function AccordionItem({
             transition={{ duration: 0.3, ease: "easeInOut" }}
             className="overflow-hidden"
           >
-            <div className="pb-6 text-xs sm:text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 font-normal">
+            <div className="pb-4 text-xs sm:text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 font-normal">
               {children}
             </div>
           </motion.div>
@@ -88,7 +88,7 @@ export function ProductAccordion({
   const hasDimensions = dimensionRows.length > 0;
 
   return (
-    <div className="mt-4 border-t border-zinc-100 dark:border-zinc-800">
+    <div className="mt-2 border-t border-zinc-100 dark:border-zinc-800">
       <AccordionItem
         title="Pesos y dimensiones"
         isOpen={openIndices.includes(1)}

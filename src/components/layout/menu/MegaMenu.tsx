@@ -24,10 +24,12 @@ const MegaMenu = ({
   onClose,
 }: MegaMenuProps) => {
   const [hoveredSub, setHoveredSub] = useState<string | null>(null);
+  const [prevData, setPrevData] = useState<Category | null>(data);
 
-  useEffect(() => {
+  if (prevData !== data) {
+    setPrevData(data);
     setHoveredSub(null);
-  }, [data]);
+  }
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

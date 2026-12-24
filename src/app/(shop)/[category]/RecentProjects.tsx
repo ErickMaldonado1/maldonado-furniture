@@ -16,7 +16,10 @@ export default function RecentProjects({
 
   const normalizedSlug = categorySlug.toLowerCase();
   const projectsLinkHref = useMemo(() => {
-    if (normalizedSlug === "closets") return "/proyectos?categoria=Dormitorio";
+    if (normalizedSlug === "closets") return "/proyectos?categoria=Clósets";
+    if (normalizedSlug === "banos" || normalizedSlug === "baños")
+      return "/proyectos?categoria=Baños";
+    if (normalizedSlug === "puertas") return "/proyectos?categoria=Puertas";
     const matched = categorias.find(
       (cat) => cat !== "Todos" && normalizedSlug.includes(cat.toLowerCase()),
     );
@@ -30,6 +33,7 @@ export default function RecentProjects({
 
       if (normalizedSlug === "closets") {
         return (
+          pCategory === "clósets" ||
           pCategory.includes("closet") ||
           (pCategory.includes("dormitorio") &&
             (pTitle.includes("closet") ||
@@ -40,6 +44,10 @@ export default function RecentProjects({
 
       if (normalizedSlug === "cocina") {
         return pCategory.includes("cocina") || pTitle.includes("cocina");
+      }
+
+      if (normalizedSlug === "puertas") {
+        return pCategory === "puertas";
       }
 
       return (

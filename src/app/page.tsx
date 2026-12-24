@@ -19,12 +19,6 @@ const CategoryShowcase = dynamic(
   },
 );
 const ValueProps = dynamic(() => import("@/components/home/ValueProps"));
-const FeaturedCarousel = dynamic(
-  () => import("@/components/home/FeaturedCarousel"),
-  {
-    loading: () => <div className="h-96 w-full bg-zinc-100 dark:bg-zinc-900/40 animate-pulse" />,
-  },
-);
 const SmallSpacesSection = dynamic(
   () => import("@/components/home/SmallSpacesSection"),
   {
@@ -43,17 +37,6 @@ const HomeTabsCarousel = dynamic(
     loading: () => <div className="h-96 w-full bg-zinc-50 dark:bg-zinc-900/40 animate-pulse" />,
   },
 );
-
-async function SuspendedBestSellersCarousel() {
-  const products = await ProductService.getBestSellers(8);
-  return (
-    <FeaturedCarousel
-      products={JSON.parse(JSON.stringify(products))}
-      title="Los Más"
-      highlightWord="Vendidos"
-    />
-  );
-}
 
 async function SuspendedEnvironmentTabs() {
   const [dormitorio, sala, oficina] = await Promise.all([
@@ -103,9 +86,6 @@ const HomePage = () => {
     <div className="flex flex-col w-full dark:bg-[#050505] overflow-x-hidden mb-20">
       <HeroSlider />
       <FlashSale />
-      <Suspense fallback={<CarouselSkeleton />}>
-        <SuspendedBestSellersCarousel />
-      </Suspense>
       <CategoryShowcase />
       <Suspense fallback={<CarouselSkeleton />}>
         <SuspendedEnvironmentTabs />

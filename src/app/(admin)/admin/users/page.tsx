@@ -1,7 +1,4 @@
 import prisma from "@/lib/prisma";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/features/auth/auth.options";
-import { redirect } from "next/navigation";
 import UsersList from "./UsersList";
 
 export default async function UsersPage() {

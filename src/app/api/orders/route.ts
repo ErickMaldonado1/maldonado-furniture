@@ -32,19 +32,20 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json(order);
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const err = error instanceof Error ? error : new Error("Internal error");
     console.error("[ORDERS_POST] Detailed Error:", {
-      message: error.message,
-      stack: error.stack,
+      message: err.message,
+      stack: err.stack,
     });
     return new NextResponse(
-      JSON.stringify({ error: error.message || "Internal error" }),
+      JSON.stringify({ error: err.message }),
       { status: 500, headers: { "Content-Type": "application/json" } },
     );
   }
 }
 
-export async function GET(req: Request) {
+export async function GET() {
   try {
     const session = await getServerSession(authOptions);
 

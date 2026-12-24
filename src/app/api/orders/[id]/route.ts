@@ -20,8 +20,6 @@ export async function PATCH(
     const body = await req.json();
     const { status } = body;
 
-    console.log(`[ORDER_PATCH] Updating order ${id} to status: ${status}`);
-
     if (!status) {
       return new NextResponse("Status is required", { status: 400 });
     }
@@ -29,14 +27,15 @@ export async function PATCH(
     const order = await OrderService.updateOrderStatus(id, status);
 
     return NextResponse.json(order);
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const err = error instanceof Error ? error : new Error("Internal error");
     console.error("[ORDER_PATCH] Detailed Error:", {
-      message: error.message,
-      stack: error.stack,
+      message: err.message,
+      stack: err.stack,
       id: orderId,
     });
     return new NextResponse(
-      JSON.stringify({ error: error.message || "Internal error" }),
+      JSON.stringify({ error: err.message }),
       { status: 500, headers: { "Content-Type": "application/json" } },
     );
   }
