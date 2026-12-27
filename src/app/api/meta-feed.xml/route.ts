@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
 import { slugify } from "@/utils/slug_url";
+import { getCommercialProductName } from "@/utils/product-name";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -69,7 +70,14 @@ export async function GET() {
 
       const id = (product.sku && product.sku.trim() !== "") ? product.sku.trim() : product.id;
 
-      const rawTitle = (product.name || "Producto Muebles Maldonado").trim();
+      const rawTitle = (
+        getCommercialProductName(product.name, {
+          color: product.colors?.length === 1 ? product.colors[0] : null,
+          appendColorIfMissing: product.colors?.length === 1,
+        }) ||
+        product.name ||
+        "Producto Muebles Maldonado"
+      ).trim();
       const title = rawTitle.slice(0, 150);
 
       const rawDesc = cleanDescription(product.description || rawTitle);

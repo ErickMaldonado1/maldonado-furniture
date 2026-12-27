@@ -27,6 +27,7 @@ import {
   formatPriceEC,
   getDiscountedPrice,
 } from "@/utils/product-variants";
+import { getCommercialProductName } from "@/utils/product-name";
 import { slugify } from "@/utils/slug_url";
 
 const emptySubscribe = () => () => {};
@@ -340,6 +341,21 @@ export function ProductDetailClient({
 
   const basePrice = selectedVariant?.price ?? product.price;
   const finalPrice = getDiscountedPrice(basePrice, product.discount);
+  const displayProductName = useMemo(
+    () =>
+      getCommercialProductName(selectedVariant?.name || product.name, {
+        color:
+          selectedColor ||
+          selectedVariant?.color ||
+          (product.colors?.length === 1 ? product.colors[0] : null),
+        appendColorIfMissing: Boolean(
+          selectedColor ||
+            selectedVariant?.color ||
+            product.colors?.length === 1,
+        ),
+      }),
+    [selectedVariant?.name, selectedVariant?.color, product.name, product.colors, selectedColor],
+  );
   const isFav = mounted ? isFavorite(product.id) : false;
   const inCart = mounted ? isInCart(product.id, selectedVariant?.id || product.variants?.[0]?.id) : false;
 
@@ -350,7 +366,7 @@ export function ProductDetailClient({
 
     addToCart({
       id: product.id,
-      name: selectedVariant?.name || product.name,
+      name: displayProductName,
       price: finalPrice,
       quantity: quantity,
       image: variantImage,
@@ -371,7 +387,7 @@ export function ProductDetailClient({
   const handleToggleFav = () => {
     toggleFavorite({
       id: product.id,
-      name: selectedVariant?.name || product.name,
+      name: displayProductName,
       image: product.images?.[0]?.url || "",
       price: finalPrice,
       category: product.category ?? undefined,
@@ -384,7 +400,7 @@ export function ProductDetailClient({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pt-4 lg:items-start">
         <div className="order-1 lg:col-span-7 lg:col-start-1 lg:row-start-1">
           <ProductGallery
-            productName={product.name}
+            productName={displayProductName}
             images={filteredImages}
             selectedImage={selectedImageIndex}
             onImageSelect={handleImageSelect}
@@ -416,7 +432,7 @@ export function ProductDetailClient({
               image={filteredImages[selectedImageIndex]?.url || product.images?.[0]?.url || ""}
               category={product.category ?? undefined}
               subcategory={product.subcategory ?? undefined}
-              productName={selectedVariant?.name || product.name}
+              productName={displayProductName}
               sku={selectedVariant?.sku || product.sku}
               color={selectedColor || selectedVariant?.color || ""}
               size={selectedSize || selectedVariant?.sizeLabel || ""}
@@ -450,7 +466,7 @@ export function ProductDetailClient({
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
         drawerType={drawerType}
-        productName={selectedVariant?.name || product.name}
+        productName={displayProductName}
         productImages={galleryImages}
         price={basePrice}
         finalPrice={finalPrice}
@@ -474,7 +490,7 @@ export function ProductDetailClient({
         <div className="lg:hidden fixed bottom-4 left-3 right-22 z-40 rounded-2xl bg-white/95 dark:bg-[#0c0c0c]/95 backdrop-blur-xl border border-zinc-200 dark:border-zinc-800 px-3.5 py-2.5 shadow-xl flex items-center justify-between gap-2.5">
           <div className="min-w-0">
             <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
-              {selectedVariant?.name || product.name}
+              {displayProductName}
             </p>
             <p className="text-lg font-semibold text-zinc-900 dark:text-white leading-tight">
               ${formatPriceEC(finalPrice)}

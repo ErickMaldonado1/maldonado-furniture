@@ -114,11 +114,28 @@ const secondaryLines = [
       "https://res.cloudinary.com/dwvruzkll/image/upload/v1769958515/maldonado-furniture/products/ejh4fky3i6llm7zm7ugn.webp",
     href: "/oficina/archivadores",
   },
+  {
+    name: "Muebles de Baño",
+    room: "RH Tropical",
+    image:
+      "https://res.cloudinary.com/dwvruzkll/image/upload/v1769899696/mueble-ba%C3%B1o-1_tscub3.webp",
+    href: "/proyectos?categoria=Baños",
+  },
+  {
+    name: "Puertas a Medida",
+    room: "Madera y Melamina",
+    image:
+      "https://res.cloudinary.com/dwvruzkll/image/upload/v1798150863/umz8nlr2hoxbpdg439zz_hwlbi8.webp",
+    href: "/proyectos?categoria=Puertas",
+  },
 ];
 
 const CategoryShowcase = () => {
   return (
-    <section className="py-10 md:py-16 bg-white dark:bg-[#050505] transition-colors duration-500">
+    <section
+      id="colecciones"
+      className="py-10 md:py-16 bg-white dark:bg-[#050505] transition-colors duration-500 scroll-mt-24"
+    >
       <div className="max-w-360 mx-auto px-4 sm:px-6">
         <div className="flex items-end justify-between mb-6 md:mb-10 border-b border-zinc-100 dark:border-zinc-800/60 pb-6 gap-4">
           <div>
@@ -177,10 +194,8 @@ const CategoryShowcase = () => {
 
               <div className="relative z-10 p-3.5 sm:p-5 flex flex-col justify-between h-full">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[10px] font-mono font-semibold text-[#D4B896] uppercase tracking-wider">
-                    <span>{cat.code}</span>
-                    <span className="opacity-50">·</span>
-                    <span>{cat.room}</span>
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-[10px] font-semibold text-[#D4B896] uppercase tracking-wider">
+                    {cat.tag}
                   </span>
 
                   {cat.isHero && (
@@ -191,16 +206,17 @@ const CategoryShowcase = () => {
                   )}
                 </div>
 
-                <div className="space-y-1">
-                  <span className="inline-block text-[10px] font-semibold uppercase tracking-widest text-[#D4B896]">
-                    {cat.tag}
+                <div className="space-y-0.5">
+                  <span className="inline-block text-[10px] font-medium uppercase tracking-widest text-white/80">
+                    {cat.room}
                   </span>
                   <div className="flex items-center justify-between gap-2">
                     <h3
-                      className={`font-medium text-white leading-snug drop-shadow-sm ${cat.isHero
+                      className={`font-medium text-white leading-snug drop-shadow-sm ${
+                        cat.isHero
                           ? "text-lg sm:text-2xl"
                           : "text-sm sm:text-lg"
-                        }`}
+                      }`}
                     >
                       {cat.name}
                     </h3>
@@ -214,7 +230,7 @@ const CategoryShowcase = () => {
             </Link>
           ))}
         </div>
-        <div className="mt-4 md:mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 md:gap-3">
+        <div className="mt-4 md:mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 md:gap-3">
           {secondaryLines.map((item) => (
             <Link
               key={item.href}

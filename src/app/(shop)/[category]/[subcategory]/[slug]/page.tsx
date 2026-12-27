@@ -4,6 +4,8 @@ import { ProductService } from "@/features/products/product.service";
 import { notFound } from "next/navigation";
 import { ProductDetailClient } from "@/app/(shop)/[category]/[subcategory]/[slug]/ProductDetailClient";
 import { ProductWithRelations } from "@/types/product-service";
+import { getCommercialProductName } from "@/utils/product-name";
+import { getCategoryLabel, getSubcategoryLabel } from "@/utils/categories";
 import prisma from "@/lib/prisma";
 
 type Props = {
@@ -20,22 +22,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const cleanCategory = product.category
-    ? product.category.replace(/-/g, " ")
-    : "";
-  const cleanSubcategory = product.subcategory
-    ? product.subcategory.replace(/-/g, " ")
-    : "";
-  const titleText = `${product.name} | Muebles a Medida en Quito — Muebles Maldonado`;
-  const descriptionText = `${product.description ? product.description.slice(0, 145) : product.name}. Cotiza tu ${product.name} a medida en Quito y Valles. Melamina Pelikano RH en ${cleanCategory} y ${cleanSubcategory} con instalación.`;
-  const canonicalUrl = `https://www.mueblesmaldonadoec.com/${category}/${subcategory}/${slug}`;
+  const cleanName = getCommercialProductName(product.name, {
+    color: product.colors?.length === 1 ? product.colors[0] : null,
+    appendColorIfMissing: product.colors?.length === 1,
+  });
+  const cleanCategory = getCategoryLabel(product.category || category);
+  const cleanSubcategory = getSubcategoryLabel(
+    product.category || category,
+    product.subcategory || subcategory,
+  );
+  const canonicalCat = product.category || category;
+  const canonicalSub = product.subcategory || subcategory;
+  const canonicalSlug = product.slug || slug;
+  const titleText = `${cleanName} | Muebles a Medida en Quito — Muebles Maldonado`;
+  const rawDesc = product.description
+    ? product.description.replace(/\s+/g, " ").trim().slice(0, 145)
+    : cleanName;
+  const descriptionText = `${rawDesc}. Cotiza tu ${cleanName} a medida en Quito y Valles. Melamina Pelikano RH en ${cleanCategory} y ${cleanSubcategory} con instalación.`;
+  const canonicalUrl = `https://www.mueblesmaldonadoec.com/${canonicalCat}/${canonicalSub}/${canonicalSlug}`;
 
   return {
     title: titleText,
     description: descriptionText,
     keywords: [
-      product.name,
-      `${product.name} Quito`,
+      cleanName,
+      `${cleanName} Quito`,
       `${cleanSubcategory} modernos Quito`,
       `${cleanCategory} a medida Ecuador`,
       "muebles de melamina Pelikano",
@@ -78,11 +89,23 @@ export default async function ProductDetailPage({ params }: Props) {
       product.name,
       product.subcategory,
       product.id,
+      product.sku,
+      product.slug,
     ),
     getDbColors(),
   ]);
 
   const { category, subcategory } = await params;
+  const canonicalCat = product.category || category;
+  const canonicalSub = product.subcategory || subcategory;
+  const canonicalSlug = product.slug || slug;
+  const cleanName = getCommercialProductName(product.name, {
+    color: product.colors?.length === 1 ? product.colors[0] : null,
+    appendColorIfMissing: product.colors?.length === 1,
+  });
+  const cleanCategory = getCategoryLabel(canonicalCat);
+  const cleanSubcategory = getSubcategoryLabel(canonicalCat, canonicalSub);
+  const productUrl = `https://www.mueblesmaldonadoec.com/${canonicalCat}/${canonicalSub}/${canonicalSlug}`;
 
   const finalPrice = product.discount
     ? product.price - (product.price * product.discount) / 100
@@ -91,9 +114,9 @@ export default async function ProductDetailPage({ params }: Props) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: product.name,
+    name: cleanName,
     image: product.images.map((img) => img.url),
-    description: product.description || `${product.name} - Muebles Maldonado`,
+    description: product.description || `${cleanName} - Muebles Maldonado`,
     sku: product.sku || "",
     brand: {
       "@type": "Brand",
@@ -101,7 +124,7 @@ export default async function ProductDetailPage({ params }: Props) {
     },
     offers: {
       "@type": "Offer",
-      url: `https://www.mueblesmaldonadoec.com/${category}/${subcategory}/${slug}`,
+      url: productUrl,
       priceCurrency: "USD",
       price: finalPrice.toFixed(2),
       itemCondition: "https://schema.org/NewCondition",
@@ -126,20 +149,20 @@ export default async function ProductDetailPage({ params }: Props) {
       {
         "@type": "ListItem",
         position: 2,
-        name: product.category || category,
-        item: `https://www.mueblesmaldonadoec.com/${category}`,
+        name: cleanCategory,
+        item: `https://www.mueblesmaldonadoec.com/${canonicalCat}`,
       },
       {
         "@type": "ListItem",
         position: 3,
-        name: product.subcategory || subcategory,
-        item: `https://www.mueblesmaldonadoec.com/${category}/${subcategory}`,
+        name: cleanSubcategory,
+        item: `https://www.mueblesmaldonadoec.com/${canonicalCat}/${canonicalSub}`,
       },
       {
         "@type": "ListItem",
         position: 4,
-        name: product.name,
-        item: `https://www.mueblesmaldonadoec.com/${category}/${subcategory}/${slug}`,
+        name: cleanName,
+        item: productUrl,
       },
     ],
   };

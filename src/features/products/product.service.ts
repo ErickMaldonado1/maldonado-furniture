@@ -1,6 +1,8 @@
 import prisma from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
 import { uploadImage } from "@/lib/cloudinary";
 import { slugify } from "@/utils/slug_url";
+import { extractModelCode } from "@/utils/product-name";
 import type {
   ProductFilters,
   ProductCreateInput,
@@ -11,50 +13,106 @@ import type {
 } from "@/types/product-service";
 
 export const ProductService = {
-  async getAll(filters: ProductFilters) {
-    return await prisma.product.findMany({
-      where: {
-        isActive: true,
-        category: filters.category
-          ? { equals: filters.category, mode: "insensitive" }
-          : undefined,
-        subcategory: filters.subcategory
-          ? { equals: filters.subcategory, mode: "insensitive" }
-          : undefined,
-        isFlashDeal:
-          filters.isFeatured !== undefined ? filters.isFeatured : undefined,
-        colors:
-          filters.colors && filters.colors.length > 0
-            ? { hasSome: filters.colors }
-            : undefined,
-        styles:
-          filters.styles && filters.styles.length > 0
-            ? { hasSome: filters.styles }
-            : undefined,
-        materials:
-          filters.materials && filters.materials.length > 0
-            ? { hasSome: filters.materials }
-            : undefined,
+  async getAll(filters: ProductFilters = {}) {
+    const andConditions: Prisma.ProductWhereInput[] = [{ isActive: true }];
 
-        price: {
-          gte: filters.minPrice || undefined,
-          lte: filters.maxPrice || undefined,
-        },
-        OR: filters.search
-          ? [
-              { name: { contains: filters.search, mode: "insensitive" } },
-              {
-                description: { contains: filters.search, mode: "insensitive" },
+    if (filters.allowedCategories && filters.allowedCategories.length > 0) {
+      andConditions.push({
+        OR: filters.allowedCategories.map((cat) => ({
+          category: { equals: cat, mode: "insensitive" },
+        })),
+      });
+    }
+
+    if (filters.categories && filters.categories.length > 0) {
+      andConditions.push({
+        OR: filters.categories.map((cat) => ({
+          category: { equals: cat, mode: "insensitive" },
+        })),
+      });
+    } else if (filters.category) {
+      andConditions.push({
+        category: { equals: filters.category, mode: "insensitive" },
+      });
+    }
+
+    if (filters.subcategories && filters.subcategories.length > 0) {
+      andConditions.push({
+        OR: filters.subcategories.map((sub) => ({
+          subcategory: { equals: sub, mode: "insensitive" },
+        })),
+      });
+    } else if (filters.subcategory) {
+      andConditions.push({
+        subcategory: { equals: filters.subcategory, mode: "insensitive" },
+      });
+    }
+
+    if (filters.isFeatured !== undefined) {
+      andConditions.push({ isFlashDeal: filters.isFeatured });
+    }
+
+    if (filters.colors && filters.colors.length > 0) {
+      andConditions.push({
+        OR: [
+          { colors: { hasSome: filters.colors } },
+          {
+            variants: {
+              some: {
+                OR: filters.colors.map((c) => ({
+                  color: { equals: c, mode: "insensitive" },
+                })),
               },
-            ]
-          : undefined,
-      },
+            },
+          },
+        ],
+      });
+    }
+
+    if (filters.styles && filters.styles.length > 0) {
+      andConditions.push({ styles: { hasSome: filters.styles } });
+    }
+
+    if (filters.materials && filters.materials.length > 0) {
+      andConditions.push({ materials: { hasSome: filters.materials } });
+    }
+
+    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+      andConditions.push({
+        price: {
+          gte: filters.minPrice,
+          lte: filters.maxPrice,
+        },
+      });
+    }
+
+    if (filters.search && filters.search.trim()) {
+      const term = filters.search.trim();
+      andConditions.push({
+        OR: [
+          { name: { contains: term, mode: "insensitive" } },
+          { description: { contains: term, mode: "insensitive" } },
+          { sku: { contains: term, mode: "insensitive" } },
+          { subcategory: { contains: term, mode: "insensitive" } },
+        ],
+      });
+    }
+
+    const orderBy: Prisma.ProductOrderByWithRelationInput =
+      filters.sortBy === "price_asc"
+        ? { price: "asc" }
+        : filters.sortBy === "price_desc"
+          ? { price: "desc" }
+          : { createdAt: "desc" };
+
+    return await prisma.product.findMany({
+      where: { AND: andConditions },
       take: filters.limit || undefined,
       include: {
         images: true,
         variants: { include: { dimensions: true } },
       },
-      orderBy: { createdAt: "desc" },
+      orderBy,
     });
   },
 
@@ -167,7 +225,6 @@ export const ProductService = {
       where: { id },
       data: {
         name: data.name,
-        ...(data.name && { slug: slugify(data.name) }),
         description: data.description,
         price: data.price,
         discount: data.discount,
@@ -301,13 +358,16 @@ export const ProductService = {
     productName: string,
     subcategory: string | null,
     productId: string,
+    productSku?: string | null,
+    productSlug?: string | null,
   ) {
     if (!subcategory) return [];
 
     const cleanName = productName.trim();
-
-    const modelCodeMatch = cleanName.match(/\bM\d+\b/i);
-    const modelCode = modelCodeMatch ? modelCodeMatch[0] : null;
+    const modelCode =
+      extractModelCode(cleanName) ||
+      extractModelCode(productSku) ||
+      extractModelCode(productSlug);
 
     if (modelCode) {
       const siblings = await prisma.product.findMany({
@@ -315,7 +375,11 @@ export const ProductService = {
           isActive: true,
           id: { not: productId },
           subcategory: { equals: subcategory, mode: "insensitive" },
-          name: { contains: modelCode, mode: "insensitive" },
+          OR: [
+            { name: { contains: modelCode, mode: "insensitive" } },
+            { sku: { contains: modelCode, mode: "insensitive" } },
+            { slug: { contains: modelCode, mode: "insensitive" } },
+          ],
         },
         include: { images: { take: 1 } },
         orderBy: { name: "asc" },

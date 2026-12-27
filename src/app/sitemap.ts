@@ -1,6 +1,11 @@
 import { MetadataRoute } from "next";
 import prisma from "@/lib/prisma";
 import { slugify } from "@/utils/slug_url";
+import {
+  categories,
+  customServices,
+  isShopCategory,
+} from "@/utils/categories";
 
 const BASE_URL = "https://www.mueblesmaldonadoec.com";
 
@@ -13,6 +18,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 1,
+    },
+    ...customServices.map((service) => ({
+      url: `${BASE_URL}/${service.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    })),
+    ...categories.map((cat) => ({
+      url: `${BASE_URL}/${cat.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    })),
+    {
+      url: `${BASE_URL}/productos`,
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.8,
     },
     {
       url: `${BASE_URL}/contacto`,
@@ -71,28 +94,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
 
     const dynamicMap = new Map<string, MetadataRoute.Sitemap[number]>();
+    const existingUrls = new Set(staticRoutes.map((r) => r.url));
 
     products.forEach((product) => {
       if (!product.category || !product.subcategory || !product.name) return;
 
       const catSlug = slugify(product.category);
       const subSlug = slugify(product.subcategory);
-      const prodSlug = product.slug || slugify(product.name);
 
-      const catUrl = `${BASE_URL}/${catSlug}`;
+      // Skip custom service categories (cocina, closets) whose legacy product URLs redirect
+      if (!isShopCategory(catSlug) || subSlug === "closets") return;
+
+      const prodSlug = product.slug || slugify(product.name);
       const subUrl = `${BASE_URL}/${catSlug}/${subSlug}`;
       const prodUrl = `${BASE_URL}/${catSlug}/${subSlug}/${prodSlug}`;
 
-      if (!dynamicMap.has(catUrl)) {
-        dynamicMap.set(catUrl, {
-          url: catUrl,
-          lastModified: new Date(),
-          changeFrequency: "weekly",
-          priority: 0.9,
-        });
-      }
-
-      if (!dynamicMap.has(subUrl)) {
+      if (!existingUrls.has(subUrl) && !dynamicMap.has(subUrl)) {
         dynamicMap.set(subUrl, {
           url: subUrl,
           lastModified: new Date(),
@@ -101,12 +118,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         });
       }
 
-      dynamicMap.set(prodUrl, {
-        url: prodUrl,
-        lastModified: product.updatedAt,
-        changeFrequency: "monthly",
-        priority: 0.7,
-      });
+      if (!dynamicMap.has(prodUrl)) {
+        dynamicMap.set(prodUrl, {
+          url: prodUrl,
+          lastModified: product.updatedAt,
+          changeFrequency: "monthly",
+          priority: 0.7,
+        });
+      }
     });
 
     return [...staticRoutes, ...Array.from(dynamicMap.values())];

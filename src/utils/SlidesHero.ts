@@ -12,13 +12,16 @@ export interface SlideData {
 export const slides: SlideData[] = [
   {
     id: 0,
-    title: "TENDENCIAS 2027",
-    description: "Diseño contemporáneo, texturas naturales y calidez en cada espacio. Descubre muebles a medida que transforman tu hogar.",
-    image: "https://res.cloudinary.com/dwvruzkll/image/upload/v1798134887/d1nbqpdtziim6vaijryi_wrpm7u.webp",
-    link: "/productos",
-    tag: "Diseño & Estilo",
-    categoryChip: "Colección 2027",
-    whatsappText: "Hola Muebles Maldonado, me interesa conocer sus diseños de muebles a medida y las nuevas tendencias 2027.",
+    title: "Mobiliario a medida",
+    description:
+      "Diseño y fabricación directa en  de Cocinas, clósets, dormitorios, salas y oficinas con instalación garantizada.",
+    image:
+      "https://res.cloudinary.com/dwvruzkll/image/upload/v1798134887/d1nbqpdtziim6vaijryi_wrpm7u.webp",
+    link: "#colecciones",
+    tag: "Tendencias 2027",
+    categoryChip: "A Medida",
+    whatsappText:
+      "Hola Muebles Maldonado, me interesa cotizar un mueble a medida.",
   },
   {
     id: 1,

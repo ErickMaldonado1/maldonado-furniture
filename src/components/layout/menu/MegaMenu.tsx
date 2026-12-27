@@ -80,7 +80,7 @@ const MegaMenu = ({
                   onClick={onClose}
                   className="group/all inline-flex items-center gap-1.5 text-xs font-semibold text-[#4A3728] dark:text-[#D4B896] hover:text-black dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A3728] rounded-md px-1 py-0.5"
                 >
-                  <span>Ver catálogo completo de {data.label}</span>
+                  <span>Explorar {data.label}</span>
                   <ChevronRight
                     width={14}
                     height={14}

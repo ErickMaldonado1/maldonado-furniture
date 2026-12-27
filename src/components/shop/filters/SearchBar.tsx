@@ -11,6 +11,7 @@ import {
   formatPriceEC,
   getDiscountedPrice,
 } from "@/utils/product-variants";
+import { getCommercialProductName } from "@/utils/product-name";
 
 interface SearchBarProps {
   showSolidNavbar: boolean;
@@ -20,10 +21,13 @@ interface SearchBarProps {
 interface SearchSuggestion {
   id: string;
   name: string;
+  slug?: string | null;
+  sku?: string | null;
   price: number;
   discount?: number | null;
   category?: string | null;
   subcategory?: string | null;
+  colors?: string[];
   images?: Array<{ url: string }>;
 }
 
@@ -243,7 +247,13 @@ const SearchBar: React.FC<SearchBarProps> = ({
                   item.category,
                   item.subcategory,
                   item.name,
+                  undefined,
+                  item.slug,
                 );
+                const cleanTitle = getCommercialProductName(item.name, {
+                  color: item.colors?.length === 1 ? item.colors[0] : null,
+                  appendColorIfMissing: item.colors?.length === 1,
+                });
                 const finalPrice = getDiscountedPrice(
                   item.price,
                   item.discount,
@@ -263,7 +273,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
                       {item.images?.[0]?.url && (
                         <Image
                           src={item.images[0].url}
-                          alt={item.name}
+                          alt={cleanTitle}
                           fill
                           sizes="44px"
                           className="object-cover"
@@ -272,7 +282,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate">
-                        {item.name}
+                        {cleanTitle}
                       </p>
                       <p className="text-[11px] text-zinc-500 dark:text-zinc-400 capitalize truncate">
                         {item.subcategory?.replace(/-/g, " ") ||

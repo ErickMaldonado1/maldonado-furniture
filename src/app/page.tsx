@@ -4,7 +4,6 @@ import { ProductService } from "@/features/products/product.service";
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
 
-const FlashSale = dynamic(() => import("@/components/home/FlashSale"));
 const CategoryShowcase = dynamic(
   () => import("@/components/home/CategoryShowcase"),
   {
@@ -18,25 +17,24 @@ const CategoryShowcase = dynamic(
     ),
   },
 );
-const ValueProps = dynamic(() => import("@/components/home/ValueProps"));
-const SmallSpacesSection = dynamic(
-  () => import("@/components/home/SmallSpacesSection"),
-  {
-    loading: () => <div className="h-96 w-full bg-zinc-100 dark:bg-zinc-900/40 animate-pulse" />,
-  },
-);
-const CustomFurnitureSection = dynamic(
-  () => import("@/components/home/CustomFurnitureSection"),
-  {
-    loading: () => <div className="h-112 w-full bg-zinc-50 dark:bg-zinc-900/40 animate-pulse" />,
-  },
-);
 const HomeTabsCarousel = dynamic(
   () => import("@/components/home/HomeTabsCarousel"),
   {
-    loading: () => <div className="h-96 w-full bg-zinc-50 dark:bg-zinc-900/40 animate-pulse" />,
+    loading: () => (
+      <div className="h-96 w-full bg-zinc-50 dark:bg-zinc-900/40 animate-pulse" />
+    ),
   },
 );
+const RealProjectsHomeSection = dynamic(
+  () => import("@/components/home/RealProjectsHomeSection"),
+  {
+    loading: () => (
+      <div className="h-96 w-full bg-zinc-50 dark:bg-zinc-900/40 animate-pulse" />
+    ),
+  },
+);
+const FlashSale = dynamic(() => import("@/components/home/FlashSale"));
+const ValueProps = dynamic(() => import("@/components/home/ValueProps"));
 
 async function SuspendedEnvironmentTabs() {
   const [dormitorio, sala, oficina] = await Promise.all([
@@ -68,13 +66,6 @@ async function SuspendedEnvironmentTabs() {
   );
 }
 
-async function SuspendedSmallSpacesCarousel() {
-  const products = await ProductService.getSmallSpaceSolutions(8);
-  return (
-    <SmallSpacesSection products={JSON.parse(JSON.stringify(products))} />
-  );
-}
-
 function CarouselSkeleton() {
   return (
     <div className="h-96 w-full bg-zinc-50 dark:bg-[#0a0a0a] animate-pulse my-4" />
@@ -85,15 +76,12 @@ const HomePage = () => {
   return (
     <div className="flex flex-col w-full dark:bg-[#050505] overflow-x-hidden mb-20">
       <HeroSlider />
-      <FlashSale />
-      <CategoryShowcase />
       <Suspense fallback={<CarouselSkeleton />}>
         <SuspendedEnvironmentTabs />
       </Suspense>
-      <Suspense fallback={<CarouselSkeleton />}>
-        <SuspendedSmallSpacesCarousel />
-      </Suspense>
-      <CustomFurnitureSection />
+      <CategoryShowcase />
+      <RealProjectsHomeSection />
+      <FlashSale />
       <ValueProps />
     </div>
   );

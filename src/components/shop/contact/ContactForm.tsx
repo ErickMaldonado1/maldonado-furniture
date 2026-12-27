@@ -21,12 +21,18 @@ interface ContactFormProps {
   variant?: "standalone" | "compact";
   hideHeader?: boolean;
   className?: string;
+  messageLabel?: string;
+  messagePlaceholder?: string;
+  submitLabel?: string;
 }
 
 export function ContactForm({
   variant = "standalone",
   hideHeader = false,
   className = "",
+  messageLabel = "¿Cómo podemos ayudarte? *",
+  messagePlaceholder = "Cuéntanos brevemente tu consulta y con gusto te respondemos...",
+  submitLabel = "Enviar mensaje",
 }: ContactFormProps) {
   const [isSuccess, setIsSuccess] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -180,13 +186,13 @@ export function ContactForm({
             htmlFor="contact-message"
             className="block text-xs font-bold uppercase tracking-wide text-zinc-700 dark:text-zinc-300"
           >
-            ¿Qué mueble o espacio deseas amoblar? *
+            {messageLabel}
           </label>
           <textarea
             {...register("message")}
             id="contact-message"
-            rows={3}
-            placeholder="Cuéntanos detalles de tu espacio, medidas referenciales, tipo de acabado o si requieres clóset, cocina, mueble de TV u oficina..."
+            rows={4}
+            placeholder={messagePlaceholder}
             aria-invalid={errors.message ? "true" : "false"}
             className={`w-full px-3.5 py-2.5 rounded-xl border ${
               errors.message
@@ -245,7 +251,7 @@ export function ContactForm({
               </>
             ) : (
               <>
-                <span>Enviar Consulta</span>
+                <span>{submitLabel}</span>
                 <Send className="w-4 h-4" />
               </>
             )}

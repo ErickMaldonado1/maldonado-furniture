@@ -2,7 +2,10 @@ import type { Product, ProductVariant, ProductImage } from "@prisma/client";
 
 export interface ProductFilters {
   category?: string;
+  categories?: string[];
+  allowedCategories?: string[];
   subcategory?: string;
+  subcategories?: string[];
   isFeatured?: boolean;
   colors?: string[];
   styles?: string[];
@@ -10,6 +13,7 @@ export interface ProductFilters {
   minPrice?: number;
   maxPrice?: number;
   search?: string;
+  sortBy?: "recent" | "price_asc" | "price_desc";
   limit?: number;
 }
 

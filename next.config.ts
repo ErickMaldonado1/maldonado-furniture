@@ -37,6 +37,30 @@ const nextConfig: NextConfig = {
       "sonner",
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: "/cocina/modulares",
+        destination: "/cocina",
+        permanent: true,
+      },
+      {
+        source: "/cocina/auxiliares",
+        destination: "/cocina",
+        permanent: true,
+      },
+      {
+        source: "/cocina/cocina-a-medida",
+        destination: "/cocina",
+        permanent: true,
+      },
+      {
+        source: "/dormitorio/closets",
+        destination: "/closets",
+        permanent: true,
+      },
+    ];
+  },
   compress: true,
 };
 

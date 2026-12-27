@@ -45,9 +45,11 @@ export function buildProductPath(
   subcategory?: string | null,
   name?: string | null,
   color?: string | null,
+  slug?: string | null,
 ): string {
+  const productSegment = slug?.trim() || slugify(name || "");
   const base =
-    `/${slugify(category || "")}/${slugify(subcategory || "")}/${slugify(name || "")}`.replace(
+    `/${slugify(category || "")}/${slugify(subcategory || "")}/${productSegment}`.replace(
       /\/+/g,
       "/",
     );

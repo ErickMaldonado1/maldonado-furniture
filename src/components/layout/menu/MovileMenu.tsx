@@ -100,6 +100,28 @@ const MobileMenu = ({ isOpen, onClose, isDarkMode }: MobileMenuProps) => {
 
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-3">
+                Servicios a Medida
+              </p>
+              <nav className="flex flex-col divide-y divide-zinc-100 dark:divide-zinc-800/60 border border-zinc-200/70 dark:border-zinc-800/80 rounded-xl overflow-hidden bg-zinc-50/70 dark:bg-zinc-900/40 px-4">
+                {[
+                  { label: "Cocina", path: "/cocina" },
+                  { label: "Closets", path: "/closets" },
+                ].map((link) => (
+                  <Link
+                    key={link.path}
+                    onClick={onClose}
+                    href={link.path}
+                    className="py-3.5 text-sm font-bold text-zinc-800 dark:text-zinc-200 hover:text-[#4A3728] dark:hover:text-[#D4B896] flex items-center justify-between transition-colors"
+                  >
+                    <span>{link.label}</span>
+                    <ChevronRight width={16} height={16} className="text-zinc-400" />
+                  </Link>
+                ))}
+              </nav>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-3">
                 Colecciones
               </p>
               <div className="flex flex-col gap-2">
@@ -144,7 +166,7 @@ const MobileMenu = ({ isOpen, onClose, isDarkMode }: MobileMenuProps) => {
                           onClick={onClose}
                           className="px-6 py-2 text-xs font-bold uppercase tracking-wider text-[#4A3728] dark:text-[#D4B896] hover:underline"
                         >
-                          Ver todo en {cat.label} →
+                          Explorar {cat.label} →
                         </Link>
                         {cat.subcategories.map((sub) => (
                           <Link
@@ -169,10 +191,9 @@ const MobileMenu = ({ isOpen, onClose, isDarkMode }: MobileMenuProps) => {
               </p>
               <nav className="flex flex-col divide-y divide-zinc-100 dark:divide-zinc-800/60">
                 {[
-                  { label: "Catálogo Completo", path: "/productos" },
-                  { label: "Proyectos Realizados", path: "/proyectos" },
+                  { label: "Proyectos", path: "/proyectos" },
+                  { label: "Contacto", path: "/contacto" },
                   { label: "Mis Favoritos", path: "/favoritos" },
-                  { label: "Contacto & Cotizaciones", path: "/contacto" },
                 ].map((link) => (
                   <Link
                     key={link.label}

@@ -11,7 +11,7 @@ const services = [
     icon: Sparkles,
     subtitle: "TALLER PROPIO",
     title: "Fabricación en Quito",
-    desc: "Fabricación directa en el Norte de Quito, Sector Condado Alto con melamina Pelikano, Masisa y Edimca de alta resistencia.",
+    desc: "Fabricación directa en el Norte de Quito, Sector Condado Alto en MDP estándar y RH tropical (Pelikano, Masisa y Edimca).",
     href: "/contacto",
     cta: "Conocer fábrica",
   },

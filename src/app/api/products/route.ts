@@ -1,18 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ProductService } from "@/features/products/product.service";
 import { getErrorMessage, requireAdminSession } from "@/lib/auth-guard";
+import { SHOP_CATEGORY_SLUGS } from "@/utils/categories";
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const getArrayParam = (key: string) => {
       const val = searchParams.get(key);
-      return val ? val.split(",") : [];
+      return val ? val.split(",").map((v) => v.trim()).filter(Boolean) : [];
     };
 
+    const categoriesParam = getArrayParam("categories");
+    const categoryParam = searchParams.get("category") || undefined;
+    const includeAll = searchParams.get("scope") === "all";
+    const sortParam = searchParams.get("sort");
+    const sortBy: "recent" | "price_asc" | "price_desc" =
+      sortParam === "price_asc" || sortParam === "price_desc"
+        ? sortParam
+        : "recent";
+
     const filters = {
-      category: searchParams.get("category") || undefined,
+      allowedCategories: includeAll ? undefined : [...SHOP_CATEGORY_SLUGS],
+      category: categoryParam,
+      categories: categoriesParam.length > 0 ? categoriesParam : undefined,
       subcategory: searchParams.get("subcategory") || undefined,
+      subcategories: getArrayParam("subcategories"),
       colors: getArrayParam("colors"),
       styles: getArrayParam("styles"),
       materials: getArrayParam("materials"),
@@ -22,7 +35,8 @@ export async function GET(req: NextRequest) {
       maxPrice: searchParams.get("maxPrice")
         ? parseFloat(searchParams.get("maxPrice")!)
         : undefined,
-      search: searchParams.get("search") || undefined,
+      search: searchParams.get("search") || searchParams.get("q") || undefined,
+      sortBy,
     };
 
     const products = await ProductService.getAll(filters);

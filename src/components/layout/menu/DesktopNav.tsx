@@ -23,6 +23,7 @@ const DesktopNav = ({
 
   const menuItems = [
     "Cocina",
+    "Closets",
     "Dormitorio",
     "Sala",
     "Oficina",
@@ -30,7 +31,7 @@ const DesktopNav = ({
     "Contacto",
   ];
 
-  const categories = ["Cocina", "Dormitorio", "Sala", "Oficina"];
+  const megaMenuCategories = ["Dormitorio", "Sala", "Oficina"];
 
   const getItemHref = (item: string) => {
     if (item === "Proyectos") return "/proyectos";
@@ -41,9 +42,9 @@ const DesktopNav = ({
   const handleLinkClick = (
     e: React.MouseEvent,
     item: string,
-    isCategory: boolean,
+    hasMegaMenu: boolean,
   ) => {
-    if (isCategory && activeMenu !== item && "ontouchstart" in window) {
+    if (hasMegaMenu && activeMenu !== item && "ontouchstart" in window) {
       e.preventDefault();
       handleLinkMouseEnter(item);
     } else {
@@ -72,7 +73,7 @@ const DesktopNav = ({
           }`}
         >
           {menuItems.map((item) => {
-            const isCategory = categories.includes(item);
+            const isCategory = megaMenuCategories.includes(item);
             const isActive = activeMenu === item;
 
             return (

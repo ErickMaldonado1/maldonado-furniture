@@ -311,7 +311,6 @@ export async function updateFullProduct(id: string, data: ProductFormValues) {
 
         data: {
           name: data.name,
-          slug: slugify(data.name),
           sku: data.sku,
           description: data.description,
 

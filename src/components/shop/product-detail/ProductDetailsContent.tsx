@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { ProductWithRelations } from "@/types/product-service";
 import { getProductHighlights } from "@/utils/product-highlights";
+import { getCommercialProductName } from "@/utils/product-name";
 import { RealProjectsGallery } from "./RealProjectsGallery";
 import {
   FiMaximize,
@@ -40,6 +41,11 @@ export function ProductDetailsContent({
   const dimHeight = selectedVariant?.dimensions?.height ?? null;
   const dimDepth = selectedVariant?.dimensions?.depth ?? null;
 
+  const cleanName = getCommercialProductName(product.name, {
+    color: selectedColor || selectedVariant?.color || (product.colors?.length === 1 ? product.colors[0] : null),
+    appendColorIfMissing: product.colors?.length === 1,
+  });
+
   const highlights = useMemo(
     () =>
       getProductHighlights(
@@ -74,11 +80,11 @@ export function ProductDetailsContent({
         </h2>
         <div className="space-y-2.5 text-sm sm:text-base font-normal text-zinc-600 dark:text-zinc-300 leading-relaxed">
           <p className="font-medium text-zinc-900 dark:text-white">
-            {product.name}
+            {cleanName}
           </p>
           <p className="whitespace-pre-line text-zinc-600 dark:text-zinc-400">
             {product.description ||
-              "Práctico, estético y duradero, combina ahorro de espacio y elegancia contemporánea. Fabricado en melamina de alta calidad con garantía directa de taller."}
+              "Práctico, estético y duradero, combina ahorro de espacio y elegancia contemporánea. Fabricado en melamina de alta calidad con garantía."}
           </p>
         </div>
       </div>
@@ -212,7 +218,7 @@ export function ProductDetailsContent({
       <RealProjectsGallery
         category={product.category}
         subcategory={product.subcategory}
-        productName={product.name}
+        productName={cleanName}
       />
     </div>
   );

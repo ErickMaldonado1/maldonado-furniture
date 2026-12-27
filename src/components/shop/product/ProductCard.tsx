@@ -18,6 +18,7 @@ import {
   getProductColorVariants,
   normalizeColorKey,
 } from "@/utils/product-variants";
+import { getCommercialProductName } from "@/utils/product-name";
 import { Whatsapp } from "@/utils/icons/social";
 
 interface ProductCardProps {
@@ -89,6 +90,19 @@ export default function ProductCard({
     product.subcategory,
     product.name,
     activeColorOption?.color,
+    product.slug,
+  );
+
+  const displayName = useMemo(
+    () =>
+      getCommercialProductName(product.name, {
+        color:
+          colorVariants.length === 1
+            ? colorVariants[0]?.color
+            : activeColorOption?.color,
+        appendColorIfMissing: colorVariants.length === 1,
+      }),
+    [product.name, colorVariants, activeColorOption?.color],
   );
 
   const [isHovered, setIsHovered] = useState(false);
@@ -171,7 +185,7 @@ export default function ProductCard({
     if (inCart) return;
     addToCart({
       id: product.id,
-      name: activeVariant?.name || product.name,
+      name: displayName,
       price: finalPrice,
       quantity: 1,
       image: imageUrl,
@@ -189,8 +203,8 @@ export default function ProductCard({
 
     toast.success("¡Añadido al carrito!", {
       description: activeColorOption?.color
-        ? `${product.name} · ${activeColorOption.color}`
-        : product.name,
+        ? `${displayName} · ${activeColorOption.color}`
+        : displayName,
       duration: 3000,
       style: {
         background: "#F9F7F4",
@@ -207,7 +221,7 @@ export default function ProductCard({
 
     toggleFavorite({
       id: product.id,
-      name: product.name,
+      name: displayName,
       image: imageUrl,
       price: finalPrice,
       category: product.category ?? undefined,
@@ -248,7 +262,7 @@ export default function ProductCard({
       activeVariant?.color ||
       product.colors?.[0] ||
       "A eleccion";
-    const message = `Hola Muebles Maldonado, me interesa cotizar este mueble:\n\n*Producto:* ${product.name}\n*Codigo:* ${activeVariant?.sku || product.sku || "N/A"}\n*Precio:* $${formattedPrice}\n*Medidas:* ${dims}\n*Acabado/Color:* ${finishName}\n\nTienen disponibilidad y entrega en Quito?`;
+    const message = `Hola Muebles Maldonado, me interesa cotizar este mueble:\n\n*Producto:* ${displayName}\n*Codigo:* ${activeVariant?.sku || product.sku || "N/A"}\n*Precio:* $${formattedPrice}\n*Medidas:* ${dims}\n*Acabado/Color:* ${finishName}\n\nTienen disponibilidad y entrega en Quito?`;
     window.open(
       `https://wa.me/593959504842?text=${encodeURIComponent(message)}`,
       "_blank",
@@ -276,8 +290,8 @@ export default function ProductCard({
           href={productPath}
           aria-label={
             activeColorOption?.color
-              ? `Ver detalles de ${product.name} en acabado ${activeColorOption.color}`
-              : `Ver detalles de ${product.name}`
+              ? `Ver detalles de ${displayName} en acabado ${activeColorOption.color}`
+              : `Ver detalles de ${displayName}`
           }
           className="block w-full h-full relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#634E3A]"
           onMouseEnter={() => setIsHovered(true)}
@@ -288,8 +302,8 @@ export default function ProductCard({
             onError={() => setFailedPrimarySrc(rawImageUrl)}
             alt={
               activeColorOption?.color
-                ? `${product.name} - ${activeColorOption.color}`
-                : product.name
+                ? `${displayName} en acabado ${activeColorOption.color}`
+                : displayName
             }
             fill
             priority={priority}
@@ -301,7 +315,7 @@ export default function ProductCard({
             <Image
               src={imgError2 ? FALLBACK_IMAGE : rawSecondImageUrl}
               onError={() => setFailedSecondarySrc(rawSecondImageUrl)}
-              alt={`${product.name} - Vista alternativa`}
+              alt={`${displayName} - Vista alternativa`}
               fill
               sizes="(max-width: 479px) 92vw, (max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
               className={`object-cover object-center transition-all duration-500 group-hover/img:scale-105 absolute inset-0 z-10 ${
@@ -420,11 +434,11 @@ export default function ProductCard({
         <div className="flex flex-col gap-1">
           <Link
             href={productPath}
-            title={product.name}
+            title={displayName}
             className="focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#634E3A] rounded block"
           >
             <h3 className="text-[13px] sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 line-clamp-2 leading-tight group-hover:text-[#4A3728] dark:group-hover:text-[#D4B896] transition-colors duration-200">
-              {product.name}
+              {displayName}
             </h3>
           </Link>
 
@@ -517,8 +531,8 @@ export default function ProductCard({
             <button
               type="button"
               onClick={handleWhatsAppQuote}
-              title={`Cotizar ${product.name} por WhatsApp`}
-              aria-label={`Cotizar ${product.name} por WhatsApp`}
+              title={`Cotizar ${displayName} por WhatsApp`}
+              aria-label={`Cotizar ${displayName} por WhatsApp`}
               className="h-7 w-7 sm:h-8 sm:w-8 2xl:w-auto 2xl:px-2.5 rounded-lg sm:rounded-xl bg-emerald-50 text-[#166534] border border-emerald-700/20 hover:bg-[#166534] hover:text-white dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-500/30 dark:hover:bg-emerald-700 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] flex items-center justify-center gap-1 text-xs font-semibold transition-colors active:scale-95 cursor-pointer"
             >
               <Whatsapp

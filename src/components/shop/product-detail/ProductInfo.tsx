@@ -4,6 +4,8 @@ import Link from "next/link";
 import { CheckBadge } from "@/utils/icons/layout";
 import { ProductWithRelations } from "@/types/product-service";
 import { slugify } from "@/utils/slug_url";
+import { getCategoryLabel, getSubcategoryLabel } from "@/utils/categories";
+import { getCommercialProductName } from "@/utils/product-name";
 
 interface ProductInfoProps {
   product: ProductWithRelations;
@@ -15,12 +17,21 @@ interface ProductInfoProps {
 
 export function ProductInfo({ product, selectedVariant }: ProductInfoProps) {
   const currentSKU = selectedVariant?.sku || product.sku || "";
-  const currentTitle = selectedVariant?.name || product.name;
+  const activeColor =
+    selectedVariant?.color ||
+    (product.colors?.length === 1 ? product.colors[0] : null);
+  const currentTitle = getCommercialProductName(
+    selectedVariant?.name || product.name,
+    {
+      color: activeColor,
+      appendColorIfMissing: Boolean(activeColor),
+    },
+  );
 
-  const categoryLabel = product.category || "Dormitorio";
-  const subcategoryLabel = product.subcategory || "Camas Lineales";
-  const categorySlug = slugify(categoryLabel);
-  const subcategorySlug = slugify(subcategoryLabel);
+  const categorySlug = slugify(product.category || "dormitorio");
+  const subcategorySlug = slugify(product.subcategory || "camas-lineales");
+  const categoryLabel = getCategoryLabel(categorySlug);
+  const subcategoryLabel = getSubcategoryLabel(categorySlug, subcategorySlug);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);

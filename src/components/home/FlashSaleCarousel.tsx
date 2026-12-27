@@ -19,6 +19,9 @@ export default function FlashSaleCarousel({
       <div className="max-w-360 mx-auto px-4 sm:px-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 md:mb-10 border-b border-zinc-100 dark:border-zinc-800/50 pb-6 gap-2">
           <div>
+            <span className="label-premium text-[#634E3A] dark:text-[#D4B896] block mb-1">
+              Selección con Descuento
+            </span>
             <h2 className="text-2xl md:text-3xl lg:text-4xl font-medium text-zinc-900 dark:text-white leading-none">
               Oportunidades{" "}
               <span className="text-transparent bg-clip-text bg-linear-to-r from-[#4A3728] to-[#5D4037] dark:from-[#A6866A] dark:to-[#D1B894]">
