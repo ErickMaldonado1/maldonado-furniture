@@ -6,6 +6,13 @@
   --font-sans:
     var(--font-jost), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+  --text-display: clamp(1.875rem, 3.8vw, 3.5rem);
+  --text-h1: clamp(1.625rem, 2.8vw, 2.5rem);
+  --text-h2: clamp(1.375rem, 2.2vw, 2rem);
+  --text-h3: clamp(1.125rem, 1.5vw, 1.375rem);
+  --text-h4: clamp(1rem, 1.2vw, 1.125rem);
+  --text-price: clamp(1rem, 1.3vw, 1.25rem);
 }
 
 @layer base {
@@ -22,29 +29,37 @@
   h4,
   h5,
   h6 {
-    @apply font-normal text-zinc-900 dark:text-white;
+    @apply font-medium text-zinc-900 dark:text-white;
   }
 
   h1 {
-    @apply text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight leading-tight;
+    font-size: var(--text-h1);
+    @apply tracking-tight leading-tight;
   }
   h2 {
-    @apply text-2xl sm:text-3xl font-normal tracking-tight leading-snug;
+    font-size: var(--text-h2);
+    @apply tracking-tight leading-snug;
   }
   h3 {
-    @apply text-xl sm:text-2xl font-normal tracking-tight;
+    font-size: var(--text-h3);
+    @apply tracking-tight leading-snug;
   }
   h4 {
-    @apply text-lg sm:text-xl font-medium;
+    font-size: var(--text-h4);
+    @apply font-medium leading-snug;
   }
   h5 {
-    @apply text-base sm:text-lg font-medium;
+    @apply text-base sm:text-lg font-medium leading-snug;
   }
   h6 {
-    @apply text-sm sm:text-base font-medium;
+    @apply text-sm sm:text-base font-medium leading-snug;
   }
 
   .label-premium {
-    @apply uppercase text-xs tracking-wider font-medium text-zinc-600 dark:text-zinc-400;
+    @apply uppercase text-xs tracking-wider font-semibold text-zinc-600 dark:text-zinc-400;
+  }
+
+  .price-tabular {
+    @apply tabular-nums font-semibold text-zinc-900 dark:text-white;
   }
 }

@@ -79,9 +79,9 @@ const Footer = () => {
           </div>
 
           <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-xs font-bold text-[#D4B896] uppercase tracking-wider">
+            <h2 className="text-xs font-bold text-[#D4B896] uppercase tracking-wider">
               Catálogo
-            </h3>
+            </h2>
             <nav className="flex flex-col gap-3 text-xs sm:text-sm">
               {[
                 { name: "Camas lineales", slug: "/dormitorio/camas-lineales" },
@@ -102,9 +102,9 @@ const Footer = () => {
           </div>
 
           <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-xs font-bold text-[#D4B896] uppercase tracking-wider">
+            <h2 className="text-xs font-bold text-[#D4B896] uppercase tracking-wider">
               Servicios
-            </h3>
+            </h2>
             <nav className="flex flex-col gap-3 text-xs sm:text-sm">
               {[
                 { name: "Nuestros Proyectos", path: "/proyectos" },
@@ -125,9 +125,9 @@ const Footer = () => {
           </div>
 
           <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-xs font-bold text-[#D4B896] uppercase tracking-wider flex items-center gap-1.5">
+            <h2 className="text-xs font-bold text-[#D4B896] uppercase tracking-wider flex items-center gap-1.5">
               Cuidado de Muebles
-            </h3>
+            </h2>
             <nav className="flex flex-col gap-3 text-xs sm:text-sm">
               {[
                 { name: "Guía General", path: "/cuidados" },
@@ -154,9 +154,9 @@ const Footer = () => {
           </div>
 
           <div className="sm:col-span-2 lg:col-span-2 space-y-4">
-            <h3 className="text-xs font-bold text-[#D4B896] uppercase tracking-wider">
+            <h2 className="text-xs font-bold text-[#D4B896] uppercase tracking-wider">
               Novedades
-            </h3>
+            </h2>
             <p className="text-xs text-zinc-400 leading-relaxed">
               Recibe promociones de temporada y proyectos recientes directamente
               en tu correo.

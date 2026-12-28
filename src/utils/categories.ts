@@ -58,7 +58,7 @@ export const customServices: CustomServicePage[] = [
     label: "Cocina",
     slug: "cocina",
     heroImage:
-      "https://res.cloudinary.com/dwvruzkll/image/upload/v1769201198/cocina-page_hrwpwh.webp",
+      "https://res.cloudinary.com/dwvruzkll/image/upload/v1781539487/cocina1_of01fb.webp",
     heroAlt: "Cocinas integrales modernas a medida en Quito y Ecuador",
     badge: "Línea principal a medida",
     subtitle:
@@ -148,7 +148,6 @@ export const customServices: CustomServicePage[] = [
       "Quito Norte y Sur",
       "Cumbayá y Tumbaco",
       "Valle de los Chillos",
-      "Puembo y Pifo",
       "Coordinación a todo Ecuador",
     ],
   },

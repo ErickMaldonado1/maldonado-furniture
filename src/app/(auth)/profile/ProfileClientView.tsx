@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { formatDateEC, formatPriceEC } from "@/utils/product-variants";
 import Link from "next/link";
 import {
   User,
@@ -79,11 +80,7 @@ export function ProfileClientView({ user }: ProfileClientViewProps) {
         .toUpperCase()
     : user.email[0].toUpperCase();
 
-  const memberSince = new Date(user.createdAt).toLocaleDateString("es-EC", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
+  const memberSince = formatDateEC(user.createdAt, "long");
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -507,18 +504,14 @@ export function ProfileClientView({ user }: ProfileClientViewProps) {
                       Orden #{order.id.slice(-6).toUpperCase()}
                     </p>
                     <p className="text-xs text-zinc-500">
-                      {new Date(order.createdAt).toLocaleDateString("es-EC", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                      })}
+                      {formatDateEC(order.createdAt, "short")}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <p className="text-sm font-black text-zinc-900 dark:text-white">
-                    ${(order.total || 0).toLocaleString()}
+                  <p className="text-sm font-black text-zinc-900 dark:text-white tabular-nums">
+                    ${formatPriceEC(order.total || 0)}
                   </p>
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border ${

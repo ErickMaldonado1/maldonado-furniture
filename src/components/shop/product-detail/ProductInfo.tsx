@@ -66,7 +66,7 @@ export function ProductInfo({ product, selectedVariant }: ProductInfoProps) {
       </nav>
 
       <div>
-        <h1 className="text-xl sm:text-2xl lg:text-3xl font-medium text-zinc-900 dark:text-white leading-tight">
+        <h1 className="text-[clamp(1.5rem,2.5vw,2.25rem)] font-medium text-zinc-900 dark:text-white leading-tight">
           {currentTitle}
         </h1>
       </div>

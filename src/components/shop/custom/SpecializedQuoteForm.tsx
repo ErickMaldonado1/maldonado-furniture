@@ -194,8 +194,8 @@ export function SpecializedQuoteForm({
               </span>
               <h2 className="mt-1.5 text-2xl sm:text-3xl lg:text-4xl font-medium text-zinc-900 dark:text-white leading-tight">
                 {isCocina
-                  ? "Cotiza tu cocina integral en MDP estándar o RH tropical"
-                  : "Cotiza tu clóset o walking clóset a medida"}
+                  ? "Cotiza tu cocina integral"
+                  : "Cotiza tu clóset a medida"}
               </h2>
               <p className="mt-3 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
                 {isCocina

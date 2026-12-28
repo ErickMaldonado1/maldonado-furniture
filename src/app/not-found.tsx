@@ -27,7 +27,7 @@ export default function NotFound() {
   return (
     <main className="min-h-[80vh] flex items-center justify-center px-6 py-24 sm:py-32 lg:px-8 bg-white dark:bg-[#050505]">
       <div className="text-center">
-        <p className="text-sm pt-12 font-black uppercase  text-[#4A3728]">
+        <p className="text-sm pt-12 font-black uppercase text-[#4A3728] dark:text-[#D4B896]">
           Error 404
         </p>
 
@@ -35,7 +35,7 @@ export default function NotFound() {
           Recurso no <br className="sm:hidden" /> encontrado
         </h1>
 
-        <p className="mt-6 text-base leading-7 text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
+        <p className="mt-6 text-base leading-7 text-zinc-600 dark:text-zinc-400 max-w-md mx-auto">
           Lo sentimos, esta página no existe. Serás redirigido al inicio
           automáticamente en{" "}
           <span className="font-bold text-zinc-900 dark:text-white">

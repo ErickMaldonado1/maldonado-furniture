@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/features/auth/auth.options";
 import { redirect } from "next/navigation";
+import { formatDateEC, formatPriceEC } from "@/utils/product-variants";
 
 type OrderWithDetails = {
   address?: string | null;
@@ -100,23 +101,19 @@ export default async function OrdersPage() {
                       <p className="text-xs font-semibold uppercase tracking-wider text-[#4A3728] dark:text-[#D4B896]">
                         Orden #{(order.id as string).slice(-6).toUpperCase()}
                       </p>
-                      <p className="text-xs font-bold text-zinc-400 uppercase">
-                        {new Date(order.createdAt).toLocaleDateString("es-EC", {
-                          day: "2-digit",
-                          month: "long",
-                          year: "numeric",
-                        })}
+                      <p className="text-xs font-bold text-zinc-600 dark:text-zinc-400 uppercase">
+                        {formatDateEC(order.createdAt, "long")}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-6">
                     <div className="text-right">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-0.5">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-0.5">
                         Total
                       </p>
-                      <p className="text-xl font-bold text-zinc-900 dark:text-white">
-                        ${(order.total || 0).toLocaleString()}
+                      <p className="text-xl font-bold text-zinc-900 dark:text-white tabular-nums">
+                        ${formatPriceEC(order.total || 0)}
                       </p>
                     </div>
                     <span
@@ -144,8 +141,8 @@ export default async function OrdersPage() {
                             {item.variant?.product?.name ||
                               "Producto desconocido"}
                           </h4>
-                          <p className="text-xs font-medium text-zinc-400 uppercase tracking-wider mt-1">
-                            {item.quantity} x ${item.price.toLocaleString()} |{" "}
+                          <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400 uppercase tracking-wider mt-1 tabular-nums">
+                            {item.quantity} x ${formatPriceEC(item.price)} |{" "}
                             {item.variant?.color || "Color estándar"}
                           </p>
                         </div>

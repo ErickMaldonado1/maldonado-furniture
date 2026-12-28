@@ -139,7 +139,7 @@ const HeroSlider = () => {
               {slides[current].tag}
             </span>
 
-            <h1 className="text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-light tracking-tight leading-tight uppercase text-white mb-4 sm:mb-5 drop-shadow-[0_2px_16px_rgba(0,0,0,0.65)]">
+            <h1 className="text-[clamp(1.875rem,3.8vw,3.5rem)] font-normal tracking-tight leading-[1.12] uppercase text-white mb-4 sm:mb-5 drop-shadow-[0_2px_16px_rgba(0,0,0,0.65)]">
               {slides[current].title}
             </h1>
 

@@ -40,6 +40,18 @@ export function formatPriceEC(amount: number, withDecimals = true): string {
   });
 }
 
+export function formatDateEC(
+  date: Date | string,
+  month: "short" | "long" = "long",
+): string {
+  return new Date(date).toLocaleDateString("es-EC", {
+    day: "2-digit",
+    month,
+    year: "numeric",
+    timeZone: "America/Guayaquil",
+  });
+}
+
 export function buildProductPath(
   category?: string | null,
   subcategory?: string | null,

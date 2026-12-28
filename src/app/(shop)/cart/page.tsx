@@ -1,4 +1,5 @@
 "use client";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useCartStore } from "@/store/cart-store";
@@ -7,9 +8,27 @@ import { Trash, Plus } from "@/utils/icons/actions";
 import { ArrowRight } from "@/utils/icons/navigation";
 import { FiSliders } from "react-icons/fi";
 
+const emptySubscribe = () => () => {};
+
 export default function CartPage() {
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
   const { cart, removeFromCart, updateQuantity, getTotalPrice, getTotalItems } =
     useCartStore();
+
+  if (!mounted) {
+    return (
+      <main className="pt-28 md:pt-36 pb-20 min-h-screen bg-zinc-50 dark:bg-[#0b0b0b] transition-colors">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 animate-pulse">
+          <div className="h-10 w-56 bg-zinc-200 dark:bg-zinc-800 rounded-lg" />
+          <div className="h-48 w-full bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/70 dark:border-zinc-800" />
+        </div>
+      </main>
+    );
+  }
 
   if (cart.length === 0) {
     return (

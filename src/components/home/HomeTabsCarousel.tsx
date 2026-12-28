@@ -48,7 +48,7 @@ export default function HomeTabsCarousel({ tabs }: HomeTabsCarouselProps) {
             <span className="label-premium text-[#634E3A] dark:text-[#D4B896] block mb-1">
               Catálogo por Ambiente
             </span>
-            <h2 className="text-2xl md:text-3xl lg:text-4xl font-medium text-zinc-900 dark:text-white leading-none">
+            <h2 className="text-[clamp(1.375rem,2.4vw,2.125rem)] font-medium text-zinc-900 dark:text-white leading-tight">
               Explora por{" "}
               <span className="text-transparent bg-clip-text bg-linear-to-r from-[#4A3728] to-[#5D4037] dark:from-[#C4A482] dark:to-[#E0CCA7]">
                 Espacio

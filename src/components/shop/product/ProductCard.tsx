@@ -437,12 +437,12 @@ export default function ProductCard({
             title={displayName}
             className="focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#634E3A] rounded block"
           >
-            <h3 className="text-[13px] sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 line-clamp-2 leading-tight group-hover:text-[#4A3728] dark:group-hover:text-[#D4B896] transition-colors duration-200">
+            <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100 line-clamp-2 leading-snug group-hover:text-[#4A3728] dark:group-hover:text-[#D4B896] transition-colors duration-200">
               {displayName}
             </h3>
           </Link>
 
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             <div className="flex items-center justify-between gap-1.5">
               {activeColorOption ? (
                 <div className="inline-flex items-center gap-1 min-w-0 px-1.5 sm:px-2 py-0.5 rounded-full bg-[#FAF9F7] dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
@@ -460,19 +460,19 @@ export default function ProductCard({
                       />
                     )}
                   </span>
-                  <span className="text-[10px] sm:text-[11px] font-medium text-zinc-700 dark:text-zinc-200 capitalize truncate">
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200 capitalize truncate">
                     {activeColorOption.color}
                   </span>
                 </div>
               ) : (
-                <span className="text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                <span className="text-xs text-zinc-600 dark:text-zinc-400 truncate">
                   {product.materials?.[0] || "Melamina"}
                 </span>
               )}
 
-              <div className="inline-flex items-center gap-0.5 sm:gap-1 text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0 tabular-nums whitespace-nowrap">
+              <div className="inline-flex items-center gap-1 text-xs text-zinc-600 dark:text-zinc-400 shrink-0 tabular-nums whitespace-nowrap">
                 <Truck
-                  className="w-3 h-3 text-[#567249] dark:text-[#A68B67]"
+                  className="w-3.5 h-3.5 text-[#567249] dark:text-[#A68B67]"
                   aria-hidden="true"
                 />
                 <span>{deliveryLabel}</span>
@@ -482,7 +482,7 @@ export default function ProductCard({
             <div className="flex items-center justify-between gap-1.5">
               {activeVariant?.dimensions ? (
                 <p
-                  className="text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400 tracking-wide truncate tabular-nums"
+                  className="text-xs text-zinc-600 dark:text-zinc-400 tracking-wide truncate tabular-nums"
                   title={`Alto ${activeVariant.dimensions.height}cm × Ancho ${activeVariant.dimensions.width}cm × Profundidad ${activeVariant.dimensions.depth}cm`}
                 >
                   {activeVariant.dimensions.height}×
@@ -490,13 +490,13 @@ export default function ProductCard({
                   {activeVariant.dimensions.depth} cm
                 </p>
               ) : (
-                <p className="text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 truncate">
                   {product.materials?.[0] || "Fabricación a medida"}
                 </p>
               )}
 
               {extraSizesCount > 0 && (
-                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800/90 text-zinc-600 dark:text-zinc-300 shrink-0 tabular-nums whitespace-nowrap">
+                <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-300 shrink-0 tabular-nums whitespace-nowrap">
                   +{extraSizesCount} {extraSizesCount === 1 ? "med." : "meds."}
                 </span>
               )}
@@ -507,21 +507,21 @@ export default function ProductCard({
         <div className="mt-auto flex items-center justify-between gap-1.5 sm:gap-2 pt-1.5 border-t border-zinc-100 dark:border-white/5">
           <div className="flex flex-col items-start min-w-0 tabular-nums cursor-default">
             {(hasMultiplePrices || hasDiscount) && (
-              <div className="flex items-center gap-1 text-[10px] sm:text-[11px] leading-tight mb-0.5 max-w-full">
+              <div className="flex items-center gap-1 text-xs leading-tight mb-0.5 max-w-full">
                 {hasMultiplePrices && (
-                  <span className="font-medium text-zinc-500 dark:text-zinc-400 shrink-0">
+                  <span className="font-medium text-zinc-600 dark:text-zinc-400 shrink-0">
                     Desde
                   </span>
                 )}
                 {hasDiscount && (
-                  <span className="font-medium text-zinc-500 dark:text-zinc-400 line-through whitespace-nowrap truncate">
+                  <span className="font-medium text-zinc-600 dark:text-zinc-400 line-through whitespace-nowrap truncate">
                     <span className="sr-only">Precio original: </span>$
                     {formatPriceEC(activeBasePrice)}
                   </span>
                 )}
               </div>
             )}
-            <span className="text-[13px] min-[400px]:text-sm sm:text-base font-semibold text-zinc-900 dark:text-white leading-none whitespace-nowrap">
+            <span className="text-sm sm:text-base font-semibold text-zinc-900 dark:text-white leading-none whitespace-nowrap">
               <span className="sr-only">Precio actual: </span>$
               {formatPriceEC(finalPrice)}
             </span>

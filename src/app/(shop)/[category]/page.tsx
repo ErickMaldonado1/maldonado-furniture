@@ -174,7 +174,7 @@ function CustomServiceSections({ service }: { service: CustomServicePage }) {
               </h2>
             </div>
             <p className="text-sm text-zinc-600 dark:text-zinc-400 max-w-md md:text-right">
-              Cada proyecto se cotiza y fabrica a la medida de tu espacio en MDP estándar o RH tropical
+              Cada proyecto se cotiza y fabrica a la medida de tu espacio
             </p>
           </div>
 

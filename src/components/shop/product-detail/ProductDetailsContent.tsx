@@ -58,9 +58,9 @@ export function ProductDetailsContent({
   return (
     <div className="space-y-6 md:space-y-8 pt-6 border-t border-zinc-200/80 dark:border-zinc-800">
       <div className="p-4 sm:p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 shadow-xs space-y-2.5">
-        <h3 className="label-premium text-zinc-900 dark:text-white">
+        <h2 className="label-premium text-zinc-900 dark:text-white">
           Lo que lo hace único
-        </h3>
+        </h2>
         <ul className="space-y-2.5">
           {highlights.map((point, index) => (
             <li
@@ -91,9 +91,9 @@ export function ProductDetailsContent({
 
       <div className="p-4 sm:p-5 rounded-2xl bg-[#FDFCFB] dark:bg-zinc-900/40 border border-[#8B735B]/30 space-y-3">
         <div className="flex items-center gap-2 text-[#4A3728] dark:text-[#C4A482]">
-          <h3 className="label-premium text-[#4A3728] dark:text-[#C4A482]">
+          <h2 className="label-premium text-[#4A3728] dark:text-[#C4A482]">
             Opciones de Personalización Disponibles
-          </h3>
+          </h2>
         </div>
         <p className="text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-300 leading-relaxed">
           Cada espacio tiene necesidades diferentes. En Muebles Maldonado fabricamos directamente en Quito y podemos personalizar:
@@ -207,7 +207,7 @@ export function ProductDetailsContent({
                 </p>
               ) : null}
               {dimWidth === null && dimHeight === null && dimDepth === null && (
-                <p className="text-zinc-400 italic text-xs">
+                <p className="text-zinc-600 dark:text-zinc-400 italic text-xs">
                   Dimensiones no disponibles para esta variante.
                 </p>
               )}

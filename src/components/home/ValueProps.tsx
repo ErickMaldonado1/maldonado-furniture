@@ -11,7 +11,7 @@ const services = [
     icon: Sparkles,
     subtitle: "TALLER PROPIO",
     title: "Fabricación en Quito",
-    desc: "Fabricación directa en el Norte de Quito, Sector Condado Alto en MDP estándar y RH tropical (Pelikano, Masisa y Edimca).",
+    desc: "Fabricación directa en el Norte de Quito, Sector Condado Alto.",
     href: "/contacto",
     cta: "Conocer fábrica",
   },
@@ -72,7 +72,7 @@ const ValueProps = () => {
                 initial={{ opacity: 0, x: -20 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
-                className="text-2xl md:text-3xl lg:text-4xl font-medium text-zinc-900 dark:text-white leading-none"
+                className="text-[clamp(1.375rem,2.4vw,2.125rem)] font-medium text-zinc-900 dark:text-white leading-tight"
               >
                 Por qué elegir{" "}
                 <span className="text-transparent bg-clip-text bg-linear-to-r from-[#4A3728] to-[#5D4037] dark:from-[#C4A482] dark:to-[#E0CCA7]">
