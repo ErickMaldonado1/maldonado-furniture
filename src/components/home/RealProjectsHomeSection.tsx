@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useMemo, useSyncExternalStore } from "react";
+import { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FiArrowRight, FiCheck } from "react-icons/fi";
 import { Plus } from "@/utils/icons/actions";
 import {
+  getDailySeed,
   proyectos,
   shuffleProjects,
   type Proyecto,
@@ -21,40 +22,22 @@ const FEATURED_PROJECT_CATEGORIES = [
   "Sala",
 ];
 
-const emptySubscribe = () => () => {};
-let clientLoadSeed: number | undefined;
-function getClientSeed(): number {
-  if (clientLoadSeed === undefined) {
-    clientLoadSeed = Math.floor(Math.random() * 1_000_000);
-  }
-  return clientLoadSeed;
-}
-
-function pickProjects(seed?: number): Proyecto[] {
+function pickProjects(seed: number): Proyecto[] {
   const picked: Proyecto[] = [];
   FEATURED_PROJECT_CATEGORIES.forEach((cat, idx) => {
     const pool = proyectos.filter(
       (p) => p.category.toLowerCase() === cat.toLowerCase(),
     );
     if (pool.length === 0) return;
-    if (seed === undefined) {
-      picked.push(pool[0]);
-    } else {
-      const shuffledPool = shuffleProjects(pool, seed + idx * 31);
-      picked.push(shuffledPool[0]);
-    }
+    const shuffledPool = shuffleProjects(pool, seed + idx * 31);
+    picked.push(shuffledPool[0]);
   });
-  return seed === undefined ? picked.slice(0, 6) : shuffleProjects(picked, seed).slice(0, 6);
+  return shuffleProjects(picked, seed).slice(0, 6);
 }
 
 export default function RealProjectsHomeSection() {
   const [selectedProject, setSelectedProject] = useState<Proyecto | null>(null);
-  const seed = useSyncExternalStore(
-    emptySubscribe,
-    getClientSeed,
-    () => undefined,
-  );
-  const showcaseProjects = useMemo(() => pickProjects(seed), [seed]);
+  const showcaseProjects = useMemo(() => pickProjects(getDailySeed()), []);
 
   if (showcaseProjects.length === 0) return null;
 

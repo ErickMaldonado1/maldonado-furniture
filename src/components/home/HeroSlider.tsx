@@ -116,7 +116,7 @@ const HeroSlider = () => {
               priority={current === 0}
               loading="eager"
               fetchPriority={current === 0 ? "high" : "auto"}
-              decoding="async"
+              decoding={current === 0 ? "sync" : "async"}
               placeholder="blur"
               blurDataURL={WARM_BLUR_DATA_URL}
               sizes="100vw"

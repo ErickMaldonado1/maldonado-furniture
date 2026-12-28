@@ -162,6 +162,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://res.cloudinary.com" />
+        <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+      </head>
       <body
         className={`${jost.variable} font-sans antialiased bg-white dark:bg-[#0a0a0a] transition-colors duration-500`}
         suppressHydrationWarning={true}
